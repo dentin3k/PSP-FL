@@ -328,7 +328,7 @@ static void draw_all(App *a)
 static Col s_themed[GW * GH] __attribute__((aligned(64)));
 void ui_present(const Col *px)
 {
-    if (skin_get() != SKIN_CLASSIC && skin_apply(px, s_themed, GW * GH)) plat_present(s_themed);
+    if (skin_apply(px, s_themed, GW * GH)) plat_present(s_themed);
     else plat_present(px);
 }
 

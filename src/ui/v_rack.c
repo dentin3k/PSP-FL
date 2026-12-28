@@ -135,9 +135,9 @@ void rack_draw(App *a, Surf *s)
             int grp = (st / 4) & 1;
             Col top = grp ? HEXC(0x7D626A) : HEXC(0x606C73), bot = grp ? HEXC(0x6A5058) : HEXC(0x535E65);
             if (sp->on) {
-                Col lit = gfx_mix(HEXC(0x9FAAB1), HEXC(0xEEF2F4), 6 + sp->vel * 10 / 127);
+                Col lit = gfx_mix(gfx_mix(C_ACCENT, C_LINE, 7), C_ACCENT, 6 + sp->vel * 10 / 127);
                 top = lit;
-                bot = gfx_mix(lit, HEXC(0x7E8990), 6);
+                bot = gfx_mix(lit, C_LINE, 4);
             }
             gfx_round(s, x, y + 1, ST_W, RK_RH - 2, C_LINE);
             audit_border(x, y + 1, ST_W, RK_RH - 2, 1, "step");
