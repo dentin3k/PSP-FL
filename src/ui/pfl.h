@@ -266,7 +266,7 @@ void theme_draw(App *a, Surf *s);
 void theme_input(App *a, In *in);
 int theme_zone(void);
 
-#define KNOB_HINT (g_set.knobDpad ? "\x12+\x18\x19""turn" : "\x06""up/down")
+#define KNOB_HINT (g_set.knobDpad ? "\x12+\x18\x19""girar" : "\x06""cima/baixo")
 extern Settings g_set;
 void settings_load(void);
 void settings_save(void);
