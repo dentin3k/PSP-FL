@@ -75,8 +75,8 @@ void rack_draw(App *a, Surf *s)
     Pattern *pt = &p->pat[p->curPat];
     int len = pat_len(a), base = a->rkPage * RK_VIS;
     char right[48];
-    snprintf(right, sizeof(right), "%d steps%s   swing %d%%", len, len > RK_VIS ? (a->rkPage ? "  (2/2)" : "  (1/2)") : "", p->swing);
-    ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, "Channel rack", right);
+    snprintf(right, sizeof(right), "%d passos%s   swing %d%%", len, len > RK_VIS ? (a->rkPage ? "  (2/2)" : "  (1/2)") : "", p->swing);
+    ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, "Canais", right);
 
     int head = -1;
     if (a->tr.playing && !p->songMode) head = a->tr.step % len;
@@ -90,7 +90,7 @@ void rack_draw(App *a, Surf *s)
         if (ch > p->numChannels || (ch == p->numChannels && p->numChannels >= DSFL_CHANNELS)) break;
         if (ch == p->numChannels) {
             int cur = a->rkRow == ch;
-            ui_btn(s, NAME_X, y + 1, NAME_W, RK_RH - 2, "+  add", 0, cur);
+            ui_btn(s, NAME_X, y + 1, NAME_W, RK_RH - 2, "+  novo", 0, cur);
             break;
         }
         Channel *c = &p->ch[ch];
@@ -165,10 +165,10 @@ static void rack_combo(App *a, In *in)
         app_lock();
         int d = engine_pattern_clone(p, p->curPat);
         app_unlock();
-        if (d < 0) app_status(a, "No empty pattern to clone into");
+        if (d < 0) app_status(a, "Sem padrao vazio para clonar");
         else {
             act_set_pattern(a, d);
-            app_status(a, "Pattern cloned - editing the copy");
+            app_status(a, "Padrao clonado - editando a copia");
         }
         return;
     }
@@ -181,19 +181,19 @@ static void rack_combo(App *a, In *in)
     if (in->down & BT_CIR) {
         hist_push(a);
         c->mute ^= 1;
-        app_status(a, c->mute ? "Channel muted" : "Channel unmuted");
+        app_status(a, c->mute ? "Canal mudo" : "Canal com som");
         return;
     }
     if (in->down & BT_CRO) {
         hist_push(a);
         c->solo ^= 1;
-        app_status(a, c->solo ? "Channel solo on" : "Channel solo off");
+        app_status(a, c->solo ? "Solo ligado" : "Solo desligado");
         return;
     }
     Step *row = p->pat[p->curPat].steps[ch];
     if (in->rep & (BT_LEFT | BT_RIGHT)) {
         if (p->notesIn[p->curPat][ch]) {
-            app_status(a, "Uses the piano roll - shift notes there");
+            app_status(a, "Usa o piano roll - mova as notas la");
             return;
         }
         hist_push(a);
@@ -209,7 +209,7 @@ static void rack_combo(App *a, In *in)
             row[len - 1] = t;
         }
         app_unlock();
-        app_status(a, (in->rep & BT_RIGHT) ? "Steps shifted right" : "Steps shifted left");
+        app_status(a, (in->rep & BT_RIGHT) ? "Passos para a direita" : "Passos para a esquerda");
         return;
     }
     if (in->rep & (BT_UP | BT_DOWN)) {
@@ -223,8 +223,8 @@ static void rack_combo(App *a, In *in)
                 last = row[i].vel, any = 1;
             }
         app_unlock();
-        if (any) snprintf(b, sizeof(b), "Step velocity %d", last);
-        else snprintf(b, sizeof(b), "No steps on this channel");
+        if (any) snprintf(b, sizeof(b), "Intensidade do passo %d", last);
+        else snprintf(b, sizeof(b), "Sem passos neste canal");
         app_status(a, b);
     }
 }
@@ -235,7 +235,7 @@ static void rack_fill(App *a, int ch)
     static int s_i, s_ch = -1, s_pat = -1;
     Project *p = &a->proj;
     if (p->notesIn[p->curPat][ch]) {
-        app_status(a, "Uses the piano roll - can't fill steps");
+        app_status(a, "Usa o piano roll - nao da para preencher");
         return;
     }
     if (s_ch == ch && s_pat == p->curPat) s_i = (s_i + 1) % 3;
@@ -251,7 +251,7 @@ static void rack_fill(App *a, int ch)
     }
     app_unlock();
     char b[40];
-    snprintf(b, sizeof(b), "Filled every %d steps (L+\x11 again)", n);
+    snprintf(b, sizeof(b), "Preenchido a cada %d passos (L+\x11)", n);
     app_status(a, b);
 }
 
@@ -286,7 +286,7 @@ void rack_input(App *a, In *in)
             app_unlock();
             if (a->rkPage * RK_VIS >= n) a->rkPage = 0;
             char b[32];
-            snprintf(b, sizeof(b), "Pattern length: %d steps", n);
+            snprintf(b, sizeof(b), "Tamanho do padrao: %d passos", n);
             app_status(a, b);
         }
         return;
@@ -318,7 +318,7 @@ void rack_input(App *a, In *in)
         if (in->down & (BT_CRO | BT_TRI)) {
             a->sndTarget = -1;
             act_set_screen(a, SC_BROWSER);
-            app_status(a, "Pick a sound for the new channel");
+            app_status(a, "Escolha um som para o novo canal");
         }
         return;
     }
@@ -375,7 +375,7 @@ void rack_input(App *a, In *in)
         int v = sp->vel - in->stickY * 2;
         sp->vel = (uint8_t)(v < 1 ? 1 : v > 127 ? 127 : v);
         char b[24];
-        snprintf(b, sizeof(b), "Velocity %d", sp->vel);
+        snprintf(b, sizeof(b), "Intensidade %d", sp->vel);
         app_status(a, b);
         a->statusT = 40;
     }
@@ -385,7 +385,7 @@ void rack_input(App *a, In *in)
             sp->pitch = (int8_t)v;
             if (!a->tr.playing) audio_trigger(a->rkRow, v);
             char b[24], kn[8];
-            snprintf(b, sizeof(b), "Pitch %s", key_name(60 + v, kn));
+            snprintf(b, sizeof(b), "Tom %s", key_name(60 + v, kn));
             app_status(a, b);
             a->statusT = 40;
         }

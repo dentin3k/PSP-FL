@@ -167,16 +167,16 @@ static void draw_hints(App *a, Surf *s)
         ui_text_box(s, F_SMALL, HINT_PAD, GH - HINT_H + 1, GW - HINT_PAD * 2, HINT_H - 1, a->status, HEXC(0xFFC27A), AL_C);
         return;
     }
-    static const char *const br[] = { "\x0E""load", "\x10""folder as kit", "\x11""play", "\x12\x13""windows", "\x1C""menu" };
-    static const char *const rk[] = { "\x0E""step", "\x0F""clear", "\x10""channel", "\x11""play", "\x12\x13""windows" };
-    static const char *const ro[] = { "\x0E""note", "\x0F""delete", "\x10""chords", "\x11""play", "\x12\x13""windows" };
-    static const char *const pl[] = { "\x0E""place", "\x0F""delete", "\x12+\x1E""pattern", "\x11""play", "\x12\x13""windows" };
-    const char *const mx[] = { KNOB_HINT, "\x0E""solo", "\x0F""mute", "\x11""play", "\x12\x13""windows" };
-    const char *const ov[] = { "\x05""move", KNOB_HINT, "\x0E""ok", "\x0F""close" };
+    static const char *const br[] = { "\x0E""abrir", "\x10""pasta=kit", "\x11""tocar", "\x12\x13""telas", "\x1C""menu" };
+    static const char *const rk[] = { "\x0E""passo", "\x0F""limpar", "\x10""canal", "\x11""tocar", "\x12\x13""telas" };
+    static const char *const ro[] = { "\x0E""nota", "\x0F""apagar", "\x10""acordes", "\x11""tocar", "\x12\x13""telas" };
+    static const char *const pl[] = { "\x0E""colocar", "\x0F""apagar", "\x12+\x1E""padrao", "\x11""tocar", "\x12\x13""telas" };
+    const char *const mx[] = { KNOB_HINT, "\x0E""solo", "\x0F""mudo", "\x11""tocar", "\x12\x13""telas" };
+    const char *const ov[] = { "\x05""mover", KNOB_HINT, "\x0E""ok", "\x0F""fechar" };
     if (a->overlay == OV_GB) {
-        static const char *const gl[] = { "\x1E""slot", "\x10""time / vol", "\x0E""on", "\x1B""edit", "\x0F""close" };
-        static const char *const ge[] = { "\x06""move", "\x0E""add", "\x13+\x0E""delete", "\x10""type", "\x12+\x06""curve", "\x0F""back" };
-        const char *const gc[] = { "\x1F""pick", KNOB_HINT, "\x0E""on / off", "\x18""editor", "\x0F""back" };
+        static const char *const gl[] = { "\x1E""slot", "\x10""tempo/vol", "\x0E""ligar", "\x1B""editar", "\x0F""fechar" };
+        static const char *const ge[] = { "\x06""mover", "\x0E""criar", "\x13+\x0E""apagar", "\x10""tipo", "\x12+\x06""curva", "\x0F""voltar" };
+        const char *const gc[] = { "\x1F""escolher", KNOB_HINT, "\x0E""liga/desl", "\x18""editor", "\x0F""voltar" };
         int z = gb_zone();
         if (z == 0) ui_hints(s, gl, 5);
         else if (z == 1) ui_hints(s, ge, 6);
@@ -184,59 +184,59 @@ static void draw_hints(App *a, Surf *s)
         return;
     }
     if (a->overlay == OV_SETTINGS) {
-        static const char *const st[] = { "\x1E""pick", "\x1F""change", "\x0E""next value", "\x0F""save & close" };
+        static const char *const st[] = { "\x1E""escolher", "\x1F""mudar", "\x0E""proximo valor", "\x0F""salvar e sair" };
         ui_hints(s, st, 4);
         return;
     }
     if (a->overlay == OV_AUTO) {
-        static const char *const ae[] = { "\x1A\x1B""point", "\x06\x18\x19""move", "\x0E""add point", "\x11""delete", "\x0F""done" };
+        static const char *const ae[] = { "\x1A\x1B""ponto", "\x06\x18\x19""mover", "\x0E""novo ponto", "\x11""apagar", "\x0F""pronto" };
         ui_hints(s, ae, 5);
         return;
     }
     if (a->overlay == OV_AUTOTGT) {
-        static const char *const at[] = { "\x1E""pick", "\x0E""make the clip", "\x0F""cancel" };
+        static const char *const at[] = { "\x1E""escolher", "\x0E""criar o clipe", "\x0F""cancelar" };
         ui_hints(s, at, 3);
         return;
     }
     if (a->overlay == OV_USB) {
-        static const char *const ub[] = { "\x0F""done - USB off" };
+        static const char *const ub[] = { "\x0F""pronto - desligar USB" };
         ui_hints(s, ub, 1);
         return;
     }
     if (a->overlay == OV_CONFIRM) {
-        static const char *const cf[] = { "\x1F""pick", "\x0E""ok", "\x0F""cancel" };
+        static const char *const cf[] = { "\x1F""escolher", "\x0E""ok", "\x0F""cancelar" };
         ui_hints(s, cf, 3);
         return;
     }
     if (a->overlay == OV_SHARE) {
-        static const char *const sh[] = { "\x10""other network", "\x0E""retry", "\x0F""close + Wi-Fi off" };
+        static const char *const sh[] = { "\x10""outra rede", "\x0E""repetir", "\x0F""fechar e desligar Wi-Fi" };
         ui_hints(s, sh, 3);
         return;
     }
     if (a->overlay == OV_QUAD) {
-        const char *const qd[] = { "\x05""move", KNOB_HINT, "\x10""layer", "\x0E""hear C4", "\x0F""back" };
+        const char *const qd[] = { "\x05""mover", KNOB_HINT, "\x10""camada", "\x0E""ouvir C4", "\x0F""voltar" };
         ui_hints(s, qd, 5);
         return;
     }
     if (a->overlay == OV_SAVEAS) {
-        static const char *const sa[] = { "\x1E""pick", "\x0E""ok", "\x0F""back" };
+        static const char *const sa[] = { "\x1E""escolher", "\x0E""ok", "\x0F""voltar" };
         ui_hints(s, sa, 3);
         return;
     }
     if (a->overlay == OV_PATMENU) {
-        static const char *const pm[] = { "\x1E""pick", "\x0E""ok", "\x0F""close" };
+        static const char *const pm[] = { "\x1E""escolher", "\x0E""ok", "\x0F""fechar" };
         ui_hints(s, pm, 3);
         return;
     }
     if (a->overlay == OV_COLOUR) {
-        static const char *const cp[] = { "\x05""pick", "\x0E""use it", "\x0F""cancel" };
+        static const char *const cp[] = { "\x05""escolher", "\x0E""usar", "\x0F""cancelar" };
         ui_hints(s, cp, 3);
         return;
     }
     if (a->overlay == OV_THEME) {
-        static const char *const t0[] = { "\x1E""theme", "\x0E""My Theme colours", "\x0F""save & close" };
-        static const char *const t1[] = { "\x1E""colour", "\x0E""change it", "\x11""reset", "\x0F""back" };
-        static const char *const t2[] = { "\x05""pick", "\x0E""use it", "\x0F""back" };
+        static const char *const t0[] = { "\x1E""tema", "\x0E""cores do Meu Tema", "\x0F""salvar e sair" };
+        static const char *const t1[] = { "\x1E""cor", "\x0E""mudar", "\x11""restaurar", "\x0F""voltar" };
+        static const char *const t2[] = { "\x05""escolher", "\x0E""usar", "\x0F""voltar" };
         int z = theme_zone();
         if (z == 0) ui_hints(s, t0, 3);
         else if (z == 1) ui_hints(s, t1, 4);
@@ -244,12 +244,12 @@ static void draw_hints(App *a, Surf *s)
         return;
     }
     if (a->overlay == OV_HELP) {
-        static const char *const hp[] = { "\x1E""topic", "\x0F""close" };
+        static const char *const hp[] = { "\x1E""topico", "\x0F""fechar" };
         ui_hints(s, hp, 2);
         return;
     }
     if (a->overlay == OV_SYRUM) {
-        const char *const sy[] = { "\x05""move", KNOB_HINT, "\x10""next page", "\x0E""hear C4", "\x0F""back" };
+        const char *const sy[] = { "\x05""mover", KNOB_HINT, "\x10""proxima", "\x0E""ouvir C4", "\x0F""voltar" };
         ui_hints(s, sy, 5);
         return;
     }
@@ -258,11 +258,11 @@ static void draw_hints(App *a, Surf *s)
         return;
     }
     if (a->overlay == OV_KB) {
-        static const char *const kb[] = { "\x0E""type", "\x11""delete", "\x10""space", "\x1D""done", "\x0F""cancel" };
+        static const char *const kb[] = { "\x0E""digitar", "\x11""apagar", "\x10""espaco", "\x1D""pronto", "\x0F""cancelar" };
         ui_hints(s, kb, 5);
         return;
     }
-    static const char *const ros[] = { "\x13+\x05""move", "\x12+\x11""duplicate", "\x13+\x11""paste", "\x0F""delete", "\x0E""deselect" };
+    static const char *const ros[] = { "\x13+\x05""mover", "\x12+\x11""duplicar", "\x13+\x11""colar", "\x0F""apagar", "\x0E""desmarcar" };
     if ((a->scr == SC_ROLL && roll_sel_count(a)) || (a->scr == SC_PLAYLIST && pl_sel_count(a))) {
         ui_hints(s, ros, 5);
         return;
@@ -581,7 +581,7 @@ int main(int argc, char **argv)
     settings_apply(-1);
     plat_log("settings applied");
     plat_log("sounds loaded, starting the main loop");
-    app_status(a, msg[0] ? msg : "Welcome to PSP-FL");
+    app_status(a, msg[0] ? msg : "Bem-vindo ao PSP-FL");
     while (plat_running()) {
         In in;
         read_input(&in);
