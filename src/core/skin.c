@@ -40,7 +40,7 @@ const uint32_t k_swatch[SKIN_SWATCHES] = {
 };
 
 static const uint32_t k_roles[SKIN_COUNT][ROLE_COUNT] = {
-    { 0x343D43, 0x5A666E, 0xDCE2E6, 0xF7941D, 0x76565F, 0x7DD34F },
+    { 0x191A1C, 0x383A3E, 0xECEDEF, 0xF7941D, 0x46484D, 0xF7941D },
     { 0x18191C, 0x303338, 0xE6E6E6, 0xFF8A1F, 0x6E3E52, 0x5FD07A },
     { 0x346856, 0x88C070, 0xE0F8D0, 0xE0F8D0, 0x88C070, 0xE0F8D0 },
     { 0xFFE6F0, 0xF8C3D9, 0x5B3A66, 0xFF4F9A, 0x8FD3F5, 0x5CCFA0 },
@@ -169,7 +169,6 @@ void skin_set(int id)
     s_id = id < 0 || id >= SKIN_COUNT ? SKIN_CLASSIC : id;
     gfx_set_crisp(0);
     gfx_set_text_map(NULL);
-    if (s_id == SKIN_CLASSIC) return;
     if (!s_lut) s_lut = (Col *)malloc(32768 * sizeof(Col));
     if (!s_lut) {
         s_id = SKIN_CLASSIC;
@@ -192,11 +191,11 @@ static Col lut_get(Col c)
     return *e;
 }
 
-Col skin_map(Col c) { return !(c & 0x8000) ? (Col)(c | 0x8000) : (s_id == SKIN_CLASSIC || !s_lut) ? c : lut_get(c); }
+Col skin_map(Col c) { return !(c & 0x8000) ? (Col)(c | 0x8000) : !s_lut ? c : lut_get(c); }
 
 int skin_apply(const Col *src, Col *dst, int n)
 {
-    if (s_id == SKIN_CLASSIC || !s_lut) {
+    if (!s_lut) {
         int i = 0;
         while (i < n && (src[i] & 0x8000)) i++;
         if (i == n) return 0;
