@@ -65,14 +65,14 @@ void song_guard(App *a, int what, const char *file)
 
 void confirm_draw(App *a, Surf *s)
 {
-    ui_dialog(s, CF_X, CF_Y, CF_W, CF_H, "Unsaved changes");
+    ui_dialog(s, CF_X, CF_Y, CF_W, CF_H, "Nao salvo");
     char b[64];
-    if (a->proj.name[0]) snprintf(b, sizeof(b), "Save \"%s\" first?", a->proj.name);
-    else snprintf(b, sizeof(b), "Save this song first?");
+    if (a->proj.name[0]) snprintf(b, sizeof(b), "Salvar \"%s\" antes?", a->proj.name);
+    else snprintf(b, sizeof(b), "Salvar a musica antes?");
     ui_text_box(s, F_BODY, CF_X + 10, CF_Y + TITLE_H + 6, CF_W - 20, 16, ui_fit(F_BODY, b, CF_W - 20), C_TEXT, AL_C);
-    ui_text_box(s, F_SMALL, CF_X + 10, CF_Y + TITLE_H + 24, CF_W - 20, 13, "Not saving still keeps a copy: projects/_lastsong",
+    ui_text_box(s, F_SMALL, CF_X + 10, CF_Y + TITLE_H + 24, CF_W - 20, 13, "Sem salvar, fica copia: _lastsong",
         HEXC(0xAEB9C0), AL_C);
-    static const char *k_b[3] = { "Save", "Don't save", "Cancel" };
+    static const char *k_b[3] = { "Salvar", "Nao salvar", "Cancelar" };
     int bw = 84, gap = 10, bx = CF_X + (CF_W - 3 * bw - 2 * gap) / 2, by = CF_Y + CF_H - 26;
     for (int i = 0; i < 3; i++) ui_btn(s, bx + i * (bw + gap), by, bw, 16, k_b[i], 0, i == s_sel);
 }
@@ -96,7 +96,7 @@ void confirm_input(App *a, In *in)
             a->overlay = OV_NONE;
             return;
         }
-    } else if (save_copy(a, "_lastsong.dsfl")) app_status(a, "Copy kept in projects/_lastsong");
+    } else if (save_copy(a, "_lastsong.dsfl")) app_status(a, "Copia em projects/_lastsong");
     run_pending(a);
 }
 
@@ -111,7 +111,7 @@ void act_new_from(App *a, int which, const char *tmpl)
         ProjectResult r = project_load(&p, path);
         if (r != PRJ_OK && r != PRJ_LOADED_BACKUP) {
             char m[72];
-            snprintf(m, sizeof(m), "Can't open template: %s", project_error_str(r));
+            snprintf(m, sizeof(m), "Nao abriu o modelo: %s", project_error_str(r));
             app_status(a, m);
             return;
         }
@@ -131,7 +131,7 @@ void act_new_from(App *a, int which, const char *tmpl)
     audio_stop();
     audio_replace_project(&p);
     a->projFile[0] = 0;
-    act_project_changed(a, tmpl ? "New song from your template" : which == 0 ? "New empty song" : "New song with the starter beat");
+    act_project_changed(a, tmpl ? "Nova musica do modelo" : which == 0 ? "Nova musica vazia" : "Nova musica com batida");
 }
 
 void act_save_template(App *a, const char *name)
@@ -144,8 +144,8 @@ void act_save_template(App *a, const char *name)
     char m[72];
     if (project_save(&a->proj, path) == PRJ_OK) {
         storage_changed();
-        snprintf(m, sizeof(m), "Template saved - it's under New song now");
-    } else snprintf(m, sizeof(m), "Couldn't save the template");
+        snprintf(m, sizeof(m), "Modelo salvo - veja em Nova musica");
+    } else snprintf(m, sizeof(m), "Nao salvou o modelo");
     app_status(a, m);
 }
 
@@ -175,7 +175,7 @@ static int copy_file(const char *from, const char *to)
 void act_collect(App *a, const char *name)
 {
     if (!storage_ok()) {
-        app_status(a, "No Memory Stick - can't save");
+        app_status(a, "Sem cartao - nao salvou");
         return;
     }
     Project *p = &a->proj;
@@ -225,8 +225,8 @@ void act_collect(App *a, const char *name)
     snprintf(a->projFile, sizeof(a->projFile), "%s/%s.dsfl", base, base);
     act_save(a, 0);
     char m[72];
-    if (failed) snprintf(m, sizeof(m), "Saved to projects/%s - %d sample%s missing", base, failed, failed == 1 ? "" : "s");
-    else snprintf(m, sizeof(m), "Saved + %d sample%s collected in projects/%s", copied, copied == 1 ? "" : "s", base);
+    if (failed) snprintf(m, sizeof(m), "Salvo em projects/%s - faltam: %d%.0s", base, failed, failed == 1 ? "" : "s");
+    else snprintf(m, sizeof(m), "Salvo + samples: %d%.0s em projects/%s", copied, copied == 1 ? "" : "s", base);
     app_status(a, m);
 }
 
@@ -239,13 +239,13 @@ void autosave_tick(App *a)
     if (a->frame - s_autoFrame < 60u * 120u) return;
     s_autoFrame = a->frame;
     s_autoEdits = a->edits;
-    if (save_copy(a, "_autosave.dsfl")) app_status(a, "Autosaved (projects/_autosave)");
+    if (save_copy(a, "_autosave.dsfl")) app_status(a, "Salvo (projects/_autosave)");
 }
 
 enum { SA_NAME, SA_TEMPLATE, SA_COLLECT, SA_N };
-static const char *k_sa[SA_N] = { "Save with a new name", "Save as a template", "Save + collect samples (folder)" };
-static const char *k_saHelp[SA_N] = { "A copy under a new name in projects", "Starts new songs from this one (New song...)",
-    "One folder with the song + its WAVs, for other PSPs" };
+static const char *k_sa[SA_N] = { "Salvar com novo nome", "Salvar como modelo", "Salvar + samples (pasta)" };
+static const char *k_saHelp[SA_N] = { "Copia com outro nome", "Base para novas musicas",
+    "Pasta com musica e WAVs" };
 #define SA_W 260
 #define SA_X ((GW - SA_W) / 2)
 #define SA_Y (TB_H + 50)
@@ -261,7 +261,7 @@ void saveas_open(App *a)
 void saveas_draw(App *a, Surf *s)
 {
     (void)a;
-    ui_dialog(s, SA_X, SA_Y, SA_W, SA_H, "Save as");
+    ui_dialog(s, SA_X, SA_Y, SA_W, SA_H, "Salvar como");
     int y = SA_Y + TITLE_H + 4;
     for (int i = 0; i < SA_N; i++, y += SA_RH) {
         if (i == s_sel) gfx_fill(s, SA_X + 3, y, SA_W - 6, SA_RH - 1, HEXC(0x4A555C));
@@ -313,7 +313,7 @@ static void share_connect(App *a)
     if (id <= 0) id = 1;
     if (plat_net_start(id) != 0) {
         s_shState = SH_ERROR;
-        snprintf(s_shErr, sizeof(s_shErr), "Couldn't start Wi-Fi - is the switch on?");
+        snprintf(s_shErr, sizeof(s_shErr), "Wi-Fi falhou - esta ligado?");
         return;
     }
     s_shState = SH_CONNECT;
@@ -327,7 +327,7 @@ void share_open(App *a)
     s_shProf = 0;
     if (!s_shNProf) {
         s_shState = SH_ERROR;
-        snprintf(s_shErr, sizeof(s_shErr), "No Wi-Fi saved: PSP Settings > Network Settings");
+        snprintf(s_shErr, sizeof(s_shErr), "Sem rede salva no PSP");
         return;
     }
     share_connect(a);
@@ -340,13 +340,13 @@ void share_tick(App *a)
         int st = plat_net_state(s_shIp, sizeof(s_shIp));
         if (st < 0) {
             s_shState = SH_ERROR;
-            snprintf(s_shErr, sizeof(s_shErr), "Wi-Fi didn't connect - try \x10 for another network");
+            snprintf(s_shErr, sizeof(s_shErr), "Wi-Fi falhou - \x10 outra rede");
             plat_net_stop();
         } else if (st < 4) s_shStage = st;
         else {
             if (share_start(plat_net_port()) != 0) {
                 s_shState = SH_ERROR;
-                snprintf(s_shErr, sizeof(s_shErr), "Couldn't open the share page");
+                snprintf(s_shErr, sizeof(s_shErr), "Nao abriu a pagina");
                 return;
             }
             char url[64];
@@ -367,7 +367,7 @@ void share_tick(App *a)
 void share_draw(App *a, Surf *s)
 {
     (void)a;
-    ui_dialog(s, SW_X, SW_Y, SW_W, SW_H, "Share to phone (Wi-Fi)");
+    ui_dialog(s, SW_X, SW_Y, SW_W, SW_H, "Enviar ao celular (Wi-Fi)");
     int qx = SW_X + 10, qy = SW_Y + TITLE_H + 8, qs = 121;
     gfx_fill(s, qx, qy, qs, qs, s_shState == SH_READY ? HEXC(0xFFFFFF) : C_LCD);
     audit_obj(qx, qy, qs, qs, "(qr code)");
@@ -380,38 +380,38 @@ void share_draw(App *a, Surf *s)
     int tx = qx + qs + 12, tw = SW_X + SW_W - 10 - tx, y = qy;
     char b[96];
     if (s_shState == SH_READY) {
-        snprintf(b, sizeof(b), "Connected to %s", s_shNProf ? prof_name(s_shProf) : "Wi-Fi");
+        snprintf(b, sizeof(b), "Conectado a %s", s_shNProf ? prof_name(s_shProf) : "Wi-Fi");
         ui_text_box(s, F_SMALL, tx, y, tw, 14, ui_fit(F_SMALL, b, tw), C_GREEN, AL_L);
         y += 18;
-        ui_text_box(s, F_SMALL, tx, y, tw, 14, "On your phone, on the same Wi-Fi:", C_TEXT, AL_L);
+        ui_text_box(s, F_SMALL, tx, y, tw, 14, "No celular, no mesmo Wi-Fi:", C_TEXT, AL_L);
         y += 16;
         if (plat_net_port() == 80) snprintf(b, sizeof(b), "http://%s", s_shIp);
         else snprintf(b, sizeof(b), "http://%s:%d", s_shIp, plat_net_port());
         gfx_fill(s, tx, y, tw, 20, C_LCD);
         ui_text_box(s, F_BODY, tx + 6, y, tw - 12, 20, ui_fit(F_BODY, b, tw - 12), C_ACCENT, AL_L);
         y += 26;
-        ui_text_box(s, F_SMALL, tx, y, tw, 14, "Scan the code or type the address,", HEXC(0xAEB9C0), AL_L);
+        ui_text_box(s, F_SMALL, tx, y, tw, 14, "Leia o codigo ou digite,", HEXC(0xAEB9C0), AL_L);
         y += 14;
-        ui_text_box(s, F_SMALL, tx, y, tw, 14, "then tap a WAV or song to save it.", HEXC(0xAEB9C0), AL_L);
+        ui_text_box(s, F_SMALL, tx, y, tw, 14, "e toque no arquivo para salvar.", HEXC(0xAEB9C0), AL_L);
         y += 20;
-        if (share_files_sent()) snprintf(b, sizeof(b), "Sent %u - last: %s%s", share_files_sent(), share_last(), share_busy() ? " ..." : "");
-        else snprintf(b, sizeof(b), "Waiting for your phone...");
+        if (share_files_sent()) snprintf(b, sizeof(b), "Enviados %u - ultimo: %s%s", share_files_sent(), share_last(), share_busy() ? " ..." : "");
+        else snprintf(b, sizeof(b), "Esperando o celular...");
         ui_text_box(s, F_SMALL, tx, y, tw, 14, ui_fit(F_SMALL, b, tw), HEXC(0xFFC27A), AL_L);
     } else if (s_shState == SH_CONNECT) {
-        snprintf(b, sizeof(b), "Connecting to %s...", s_shNProf ? prof_name(s_shProf) : "Wi-Fi");
+        snprintf(b, sizeof(b), "Conectando a %s...", s_shNProf ? prof_name(s_shProf) : "Wi-Fi");
         ui_text_box(s, F_SMALL, tx, y, tw, 14, ui_fit(F_SMALL, b, tw), C_TEXT, AL_L);
         y += 20;
         gfx_fill(s, tx, y, tw, 8, C_LCD);
         gfx_fill(s, tx, y, tw * (s_shStage + 1) / 5, 8, C_ACCENT);
         y += 16;
-        ui_text_box(s, F_SMALL, tx, y, tw, 14, "Turn the WLAN switch on if it's off", HEXC(0xAEB9C0), AL_L);
+        ui_text_box(s, F_SMALL, tx, y, tw, 14, "Ligue a chave WLAN", HEXC(0xAEB9C0), AL_L);
     } else {
         ui_text_box(s, F_SMALL, tx, y, tw, 14, ui_fit(F_SMALL, s_shErr, tw), C_REC, AL_L);
         y += 20;
-        ui_text_box(s, F_SMALL, tx, y, tw, 14, "Exports also copy over USB (Menu)", HEXC(0xAEB9C0), AL_L);
+        ui_text_box(s, F_SMALL, tx, y, tw, 14, "Tambem da para copiar por USB", HEXC(0xAEB9C0), AL_L);
     }
     gfx_hline(s, SW_X + 8, SW_Y + SW_H - 26, SW_W - 16, C_LINE);
-    if (s_shNProf > 1) snprintf(b, sizeof(b), "Network: %s   (\x10 next)", prof_name(s_shProf));
+    if (s_shNProf > 1) snprintf(b, sizeof(b), "Rede: %s   (\x10 outra)", prof_name(s_shProf));
     else snprintf(b, sizeof(b), "Files: PSP/GAME/PSPFL/exports + projects");
     ui_text_box(s, F_SMALL, SW_X + 10, SW_Y + SW_H - 22, SW_W - 20, 16, ui_fit(F_SMALL, b, SW_W - 20), HEXC(0x9AA6AD), AL_L);
 }
@@ -423,7 +423,7 @@ void share_input(App *a, In *in)
         plat_net_stop();
         s_shState = SH_PICK;
         a->overlay = OV_NONE;
-        app_status(a, "Wi-Fi off - share page closed");
+        app_status(a, "Wi-Fi desligado");
         return;
     }
     if ((in->down & BT_TRI) && s_shNProf > 1) {

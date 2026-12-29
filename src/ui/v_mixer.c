@@ -47,7 +47,7 @@ static int get(App *a, int id, int *mn, int *mx, int *bip, char *val)
     case P_DSRC: {
         int src = m->duckSrc > p->numChannels ? 0 : m->duckSrc;
         *mx = p->numChannels;
-        snprintf(val, 28, "%s", src ? p->ch[src - 1].name : "off");
+        snprintf(val, 28, "%s", src ? p->ch[src - 1].name : "nao");
         return src;
     }
     case P_DAMT: sprintf(val, "%d%%", m->duckAmt * 100 / 127); return m->duckAmt;

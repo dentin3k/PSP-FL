@@ -45,7 +45,7 @@ void hist_undo(App *a, int redo)
     if (!s_hist[0]) return;
     if (redo) {
         if (!s_hRedo) {
-            app_status(a, "Nothing to redo");
+            app_status(a, "Nada a refazer");
             return;
         }
         s_hHead = (s_hHead + 1) % HIST;
@@ -55,7 +55,7 @@ void hist_undo(App *a, int redo)
         s_hCount++;
     } else {
         if (!s_hCount) {
-            app_status(a, "Nothing to undo");
+            app_status(a, "Nada a desfazer");
             return;
         }
         tmp = *s_hist[s_hHead];
@@ -81,7 +81,7 @@ void hist_undo(App *a, int redo)
     }
     if (a->sel >= a->proj.numChannels) a->sel = a->proj.numChannels - 1;
     syrum_host_sync(&a->proj);
-    app_status(a, redo ? "Redo" : "Undo");
+    app_status(a, redo ? "Refazer" : "Desfazer");
 }
 
 void act_play_toggle(App *a)
@@ -123,18 +123,18 @@ int act_add_channel(App *a, int type, int which)
 {
     Project *p = &a->proj;
     if (p->numChannels >= DSFL_CHANNELS) {
-        app_status(a, "Channel rack is full (16)");
+        app_status(a, "Canais cheios (16)");
         return -1;
     }
     if (type == CH_SYRUM) {
         int have = mixer_ext_channel(p);
         if (have >= 0) {
-            app_status(a, "One live Syrum per project");
+            app_status(a, "So um Syrum por projeto");
             act_select_channel(a, have);
             return -1;
         }
         if (!syrum_host_start(audio_rate())) {
-            app_status(a, "Not enough memory for Syrum");
+            app_status(a, "Sem memoria para o Syrum");
             return -1;
         }
     }
@@ -234,7 +234,7 @@ int act_load_sample(App *a, int ch, const char *path)
         return 1;
     }
     char msg[72];
-    snprintf(msg, sizeof(msg), "Can't load: %s", err);
+    snprintf(msg, sizeof(msg), "Nao carregou: %s", err);
     app_status(a, msg);
     return 0;
 }
@@ -268,7 +268,7 @@ int act_load_kit(App *a, const char *dir)
     storage_find(full, sizeof(full), dir);
     DIR *d = opendir(full);
     if (!d) {
-        app_status(a, "Can't open that folder");
+        app_status(a, "Nao abriu a pasta");
         return 0;
     }
     static char names[40][64];
@@ -286,7 +286,7 @@ int act_load_kit(App *a, const char *dir)
             memcpy(t, names[j], 64), memcpy(names[j], names[j - 1], 64), memcpy(names[j - 1], t, 64);
         }
     if (!n) {
-        app_status(a, "No WAVs in that folder");
+        app_status(a, "Sem WAVs na pasta");
         return 0;
     }
     hist_push(a);
@@ -321,7 +321,7 @@ int act_load_kit(App *a, const char *dir)
     s_hMute = 0;
     char msg[72];
     const char *bn = strrchr(dir, '/');
-    snprintf(msg, sizeof(msg), "Kit loaded: %d sounds from %s", loaded, bn ? bn + 1 : dir);
+    snprintf(msg, sizeof(msg), "Kit: %d sons de %s", loaded, bn ? bn + 1 : dir);
     app_status(a, msg);
     return loaded;
 }
@@ -356,9 +356,9 @@ int act_apply_bank(App *a, int ch, int bank, int inst, int addNew)
         c->mixTrack = (uint8_t)mt;
     }
     app_unlock();
-    app_status(a, "Loading instrument...");
+    app_status(a, "Carregando...");
     ui_frame_present(a);
-    if (!audio_setup_channel(ch, err, sizeof(err))) app_status(a, err[0] ? err : "Couldn't load instrument");
+    if (!audio_setup_channel(ch, err, sizeof(err))) app_status(a, err[0] ? err : "Nao carregou o instrumento");
     else app_status(a, nm);
     if (!a->tr.playing) audio_trigger(ch, 0);
     return ch;
@@ -392,7 +392,7 @@ static void load_progress(int i, int n, const char *name, void *u)
     App *a = (App *)u;
     Surf *s = &a->s;
     if (i == 0) gfx_blend(s, 0, 0, GW, GH, HEXC(0x000000), 6);
-    ui_dialog(s, 130, 100, 220, 62, "Opening song");
+    ui_dialog(s, 130, 100, 220, 62, "Abrindo musica");
     gfx_fill(s, 142, 124, 196, 10, C_LCD);
     gfx_fill(s, 142, 124, (i + 1) * 196 / (n ? n : 1), 10, C_ACCENT);
     char b[48];
@@ -419,7 +419,7 @@ void act_project_changed(App *a, const char *msg)
     a->dirty = 0;
     if (m[0]) {
         char t[72];
-        snprintf(t, sizeof(t), "%s - some samples are missing, built-in sounds used", msg);
+        snprintf(t, sizeof(t), "%s - faltam samples", msg);
         app_status(a, t);
     } else app_status(a, msg);
 }
@@ -431,7 +431,7 @@ void act_new_project(App *a)
     audio_stop();
     audio_replace_project(&p);
     a->projFile[0] = 0;
-    act_project_changed(a, "New project");
+    act_project_changed(a, "Projeto novo");
 }
 
 static void safe_base(const char *src, char *out, int n)
@@ -448,7 +448,7 @@ static void safe_base(const char *src, char *out, int n)
 void act_save(App *a, int asNew)
 {
     if (!storage_ok()) {
-        app_status(a, "No Memory Stick - can't save");
+        app_status(a, "Sem cartao - nao salvou");
         return;
     }
     char path[DSFL_PATH_MAX + 16];
@@ -469,9 +469,9 @@ void act_save(App *a, int asNew)
     char msg[72];
     if (r == PRJ_OK) {
         storage_changed();
-        snprintf(msg, sizeof(msg), "Saved %s", a->projFile);
+        snprintf(msg, sizeof(msg), "Salvo %s", a->projFile);
         a->dirty = 0;
-    } else snprintf(msg, sizeof(msg), "Save failed: %s", project_error_str(r));
+    } else snprintf(msg, sizeof(msg), "Erro ao salvar: %s", project_error_str(r));
     app_status(a, msg);
 }
 
@@ -484,8 +484,8 @@ void act_backup(App *a)
     if (dot) *dot = 0;
     safe_base(name, base, sizeof(base));
     snprintf(path, sizeof(path), "%s/projects/%s_backup.dsfl", storage_root(), base);
-    if (project_save(&a->proj, path) == PRJ_OK) storage_changed(), snprintf(msg, sizeof(msg), "Battery low - backup saved: %s_backup", base);
-    else snprintf(msg, sizeof(msg), "Battery low - save your song now");
+    if (project_save(&a->proj, path) == PRJ_OK) storage_changed(), snprintf(msg, sizeof(msg), "Bateria fraca - copia: %s_backup", base);
+    else snprintf(msg, sizeof(msg), "Bateria fraca - salve agora");
     app_status(a, msg);
 }
 
@@ -499,14 +499,14 @@ void act_open(App *a, const char *file)
     ProjectResult r = project_load(&p, path);
     if (r != PRJ_OK && r != PRJ_LOADED_BACKUP) {
         char msg[72];
-        snprintf(msg, sizeof(msg), "Can't open: %s", project_error_str(r));
+        snprintf(msg, sizeof(msg), "Nao abriu: %s", project_error_str(r));
         app_status(a, msg);
         return;
     }
     audio_stop();
     audio_replace_project(&p);
     snprintf(a->projFile, sizeof(a->projFile), "%s", file);
-    act_project_changed(a, r == PRJ_LOADED_BACKUP ? "Opened backup copy" : "Opened");
+    act_project_changed(a, r == PRJ_LOADED_BACKUP ? "Copia reserva aberta" : "Aberto");
 }
 
 static void export_progress(int pct, void *u)
@@ -516,7 +516,7 @@ static void export_progress(int pct, void *u)
     static int dimmed;
     if (pct == 0 || !dimmed) gfx_blend(s, 0, 0, GW, GH, HEXC(0x000000), 6), dimmed = 1;
     if (pct >= 100) dimmed = 0;
-    ui_dialog(s, 140, 104, 200, 58, "Exporting WAV");
+    ui_dialog(s, 140, 104, 200, 58, "Exportando WAV");
     gfx_fill(s, 152, 128, 176, 10, C_LCD);
     gfx_fill(s, 152, 128, pct * 176 / 100, 10, C_ACCENT);
     char b[8];
@@ -528,7 +528,7 @@ static void export_progress(int pct, void *u)
 void act_export(App *a, int song)
 {
     if (!storage_ok()) {
-        app_status(a, "No Memory Stick - can't export");
+        app_status(a, "Sem cartao - nao exportou");
         return;
     }
     audio_stop();
@@ -546,8 +546,8 @@ void act_export(App *a, int song)
     a->proj.songMode = (uint8_t)keep;
     char msg[72];
     const char *bn = strrchr(path, '/');
-    if (ok) storage_changed(), snprintf(msg, sizeof(msg), "Exported exports/%s", bn ? bn + 1 : path);
-    else snprintf(msg, sizeof(msg), "Export failed: %s", err);
+    if (ok) storage_changed(), snprintf(msg, sizeof(msg), "Exportado exports/%s", bn ? bn + 1 : path);
+    else snprintf(msg, sizeof(msg), "Erro ao exportar: %s", err);
     app_status(a, msg);
 }
 
@@ -555,7 +555,7 @@ void act_channel_delete(App *a, int ch)
 {
     Project *p = &a->proj;
     if (p->numChannels <= 1) {
-        app_status(a, "Can't delete the last channel");
+        app_status(a, "Nao apaga o ultimo canal");
         return;
     }
     hist_push(a);
@@ -566,18 +566,18 @@ void act_channel_delete(App *a, int ch)
     audio_channels_shifted(ch);
     if (a->sel >= p->numChannels) a->sel = p->numChannels - 1;
     a->rkRow = a->sel;
-    app_status(a, "Channel deleted (L+\x0F undo)");
+    app_status(a, "Canal apagado (L+\x0F desfaz)");
 }
 
 void act_channel_dup(App *a, int ch)
 {
     Project *p = &a->proj;
     if (p->ch[ch].type == CH_SYRUM) {
-        app_status(a, "One live Syrum per project");
+        app_status(a, "So um Syrum por projeto");
         return;
     }
     if (p->numChannels >= DSFL_CHANNELS) {
-        app_status(a, "Channel rack is full (16)");
+        app_status(a, "Canais cheios (16)");
         return;
     }
     hist_push(a);
@@ -587,7 +587,7 @@ void act_channel_dup(App *a, int ch)
     app_unlock();
     audio_channels_shifted(d);
     act_select_channel(a, d);
-    app_status(a, "Channel duplicated");
+    app_status(a, "Canal duplicado");
 }
 
 void act_channel_clear(App *a, int ch)
@@ -598,7 +598,7 @@ void act_channel_clear(App *a, int ch)
     engine_clear_channel(p, p->curPat, ch);
     engine_rebuild_cache(p);
     app_unlock();
-    app_status(a, "Pattern steps + notes cleared");
+    app_status(a, "Passos e notas limpos");
 }
 
 void act_audio_clip(App *a, const char *path)
@@ -627,14 +627,14 @@ void act_audio_clip(App *a, const char *path)
     app_unlock();
     char b[72];
     if (at < 0) {
-        snprintf(b, sizeof(b), "No room in the playlist at bar %d - loaded as a channel", a->plBar + 1);
+        snprintf(b, sizeof(b), "Sem espaco no compasso %d - virou canal", a->plBar + 1);
         app_status(a, b);
         return;
     }
     a->plTrack = at;
     act_set_screen(a, SC_PLAYLIST);
     if (!p->songMode) p->songMode = 1;
-    snprintf(b, sizeof(b), "Audio clip on track %d, bar %d (%d bar%s) - SONG mode on", at + 1, a->plBar + 1, bars, bars == 1 ? "" : "s");
+    snprintf(b, sizeof(b), "Audio: faixa %d, comp. %d (%d%.0s) - SONG", at + 1, a->plBar + 1, bars, bars == 1 ? "" : "s");
     app_status(a, b);
 }
 
@@ -646,7 +646,7 @@ void act_wavetable(App *a, const char *path, int osc)
     WavResult r = wav_load(full, 16u * 1024 * 1024, &w);
     if (r != WAV_OK) {
         char m[72];
-        snprintf(m, sizeof(m), "Can't load wavetable: %s", wav_error_str(r));
+        snprintf(m, sizeof(m), "Nao carregou wavetable: %s", wav_error_str(r));
         app_status(a, m);
         return;
     }
@@ -683,7 +683,7 @@ void act_wavetable(App *a, const char *path, int osc)
     act_select_channel(a, ch);
     const char *bn = strrchr(path, '/');
     char m[72];
-    snprintf(m, sizeof(m), "%.30s in Syrum osc %c (%u frames)", bn ? bn + 1 : path, osc ? 'B' : 'A', (unsigned)nf);
+    snprintf(m, sizeof(m), "%.30s no Syrum osc %c (%u quadros)", bn ? bn + 1 : path, osc ? 'B' : 'A', (unsigned)nf);
     app_status(a, m);
     if (!a->tr.playing) audio_trigger(ch, 0);
 }

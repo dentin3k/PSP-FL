@@ -5,7 +5,7 @@
 #include "skin.h"
 
 static const char *const k_name[SKIN_COUNT] = { "Classic", "Dark", "Game Boy", "Candy", "My Theme" };
-static const char *const k_roleLabel[ROLE_COUNT] = { "Background", "Panels", "Text", "Accent", "Steps", "Meters" };
+static const char *const k_roleLabel[ROLE_COUNT] = { "Fundo", "Paineis", "Texto", "Destaque", "Passos", "Medidores" };
 static const int k_order[SKIN_COUNT] = { SKIN_CLASSIC, SKIN_DARK, SKIN_CANDY, SKIN_GAMEBOY, SKIN_MINE };
 
 #define TD_W 352
@@ -48,7 +48,7 @@ static void chip(Surf *s, int x, int y, int w, int h, uint32_t rgb, int focus)
 void theme_draw(App *a, Surf *s)
 {
     (void)a;
-    ui_dialog(s, TD_X, TD_Y, TD_W, TD_H, "Theme");
+    ui_dialog(s, TD_X, TD_Y, TD_W, TD_H, "Tema");
     int y0 = TD_Y + TITLE_H + 6;
 
     for (int i = 0; i < SKIN_COUNT; i++) {
@@ -64,7 +64,7 @@ void theme_draw(App *a, Surf *s)
     audit_line(TR_X - 5, y0, 1, TD_H - TITLE_H - 14, "theme divider");
 
     int mine = skin_get() == SKIN_MINE;
-    ui_text_box(s, F_SMALL, TR_X, y0, TR_W, 14, mine ? "My Theme colours" : "Pick My Theme to edit its colours",
+    ui_text_box(s, F_SMALL, TR_X, y0, TR_W, 14, mine ? "Cores do Meu Tema" : "Escolha My Theme para editar",
         mine ? C_TEXT : HEXC(0x9AA6AD), AL_L);
     for (int r = 0; r < ROLE_COUNT; r++) {
         int y = y0 + 16 + r * R_RH, cur = mine && s_zone >= 1 && r == s_role;
@@ -96,7 +96,7 @@ void theme_input(App *a, In *in)
             skin_set(k_order[s_row]);
             g_set.theme = k_order[s_row];
             char m[48];
-            snprintf(m, sizeof(m), "Theme: %s", k_name[k_order[s_row]]);
+            snprintf(m, sizeof(m), "Tema: %s", k_name[k_order[s_row]]);
             app_status(a, m);
         }
         if ((in->down & (BT_CRO | BT_RIGHT)) && k_order[s_row] == SKIN_MINE) s_zone = 1;
@@ -116,7 +116,7 @@ void theme_input(App *a, In *in)
         if (in->down & BT_SQU) {
             skin_copy_to_mine(SKIN_CLASSIC);
             skin_set(SKIN_MINE);
-            app_status(a, "My Theme: back to Classic colours");
+            app_status(a, "My Theme: cores do Classic");
         }
         if (in->down & (BT_CIR | BT_LEFT)) s_zone = 0;
         return;

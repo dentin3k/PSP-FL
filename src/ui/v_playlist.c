@@ -113,7 +113,7 @@ static void track_name(const Project *p, int t, char *b, int n)
     }
     int best = s_pv.firstClip[t];
     if (best < 0) {
-        snprintf(b, n, "Track %d", t + 1);
+        snprintf(b, n, "Faixa %d", t + 1);
         return;
     }
     const Clip *c = &p->clips[best];
@@ -243,9 +243,9 @@ void pl_draw(App *a, Surf *s)
     preview_build(p, (uint32_t)a->frame);
     char b[48], right[48];
     int nsel = pl_sel_count(a);
-    if (nsel) snprintf(right, sizeof(right), "song %d bars   %d clip%s selected", engine_song_bars(p), nsel, nsel == 1 ? "" : "s");
-    else snprintf(right, sizeof(right), "song %d bars   plays from bar %d", engine_song_bars(p), p->playFrom + 1);
-    ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, "Playlist - Arrangement", right);
+    if (nsel) snprintf(right, sizeof(right), "%d compassos   selecionados: %d%.0s", engine_song_bars(p), nsel, nsel == 1 ? "" : "s");
+    else snprintf(right, sizeof(right), "%d compassos   toca do %d", engine_song_bars(p), p->playFrom + 1);
+    ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, "Playlist - Arranjo", right);
     if (a->tr.playing && p->songMode) {
         int bar = a->tr.bar;
         if (bar >= a->plScroll + PL_VIS - 1 || bar < a->plScroll) {
@@ -416,8 +416,8 @@ void pl_input(App *a, In *in)
         int k = pl_sel_count(a);
         copy_sel(a);
         char b[64];
-        if (k) snprintf(b, sizeof(b), "%d clip%s selected + copied   (\x13+\x11 paste)", k, k == 1 ? "" : "s");
-        else snprintf(b, sizeof(b), "Nothing in the box");
+        if (k) snprintf(b, sizeof(b), "Copiados: %d%.0s   (\x13+\x11 cola)", k, k == 1 ? "" : "s");
+        else snprintf(b, sizeof(b), "Nada na caixa");
         app_status(a, b);
     }
     if (in->R && (in->stickX || in->stickY)) {
@@ -441,19 +441,19 @@ void pl_input(App *a, In *in)
             if (p->clips[i].used) p->clips[i].flags |= CLIP_SEL;
         copy_sel(a);
         char b[48];
-        snprintf(b, sizeof(b), "All %d clips selected + copied", pl_sel_count(a));
+        snprintf(b, sizeof(b), "%d clipes copiados", pl_sel_count(a));
         app_status(a, b);
         return;
     }
     if (in->R) {
         if (in->down & BT_SQU) {
-            if (!s_clipbN) app_status(a, "Clipboard is empty - select clips with \x13+\x06 first");
+            if (!s_clipbN) app_status(a, "Nada copiado - use \x13+\x06");
             else {
                 hist_push(a);
                 app_lock();
                 int n = paste_clips(a, s_clipb, s_clipbN, a->plBar, a->plTrack);
                 app_unlock();
-                app_status(a, n < 0 ? "No room to paste here" : "Pasted");
+                app_status(a, n < 0 ? "Sem espaco para colar" : "Colado");
             }
             return;
         }
@@ -462,7 +462,7 @@ void pl_input(App *a, In *in)
             app_lock();
             int r = engine_clip_split(p, ci, a->plBar);
             app_unlock();
-            app_status(a, r >= 0 ? "Clip cut in two" : "Move inside the clip (not its first bar) to cut it");
+            app_status(a, r >= 0 ? "Clipe cortado em dois" : "Entre no clipe para cortar");
             return;
         }
         if (nsel && (in->rep & (BT_LEFT | BT_RIGHT | BT_UP | BT_DOWN))) {
@@ -513,7 +513,7 @@ void pl_input(App *a, In *in)
                     sync_zoom(a);
                     keep_bar_visible(a);
                     char b[32];
-                    snprintf(b, sizeof(b), "Zoom: %d bars on screen", PL_VIS);
+                    snprintf(b, sizeof(b), "Zoom: %d compassos", PL_VIS);
                     app_status(a, b);
                 }
             }
@@ -528,7 +528,7 @@ void pl_input(App *a, In *in)
                 if (c->bar + engine_clip_bars(p, c) > b1) b1 = c->bar + engine_clip_bars(p, c);
             }
             if (b1 <= b0) {
-                app_status(a, "Select clips (\x13+\x06) or stand on one to duplicate");
+                app_status(a, "Escolha um clipe para duplicar");
                 return;
             }
             copy_sel(a);
@@ -539,11 +539,11 @@ void pl_input(App *a, In *in)
             app_lock();
             int n = paste_clips(a, s_clipb, s_clipbN, b1, t0);
             app_unlock();
-            if (n < 0) app_status(a, "No room after the selection");
+            if (n < 0) app_status(a, "Sem espaco depois");
             else {
                 a->plBar = b1;
                 keep_bar_visible(a);
-                app_status(a, "Duplicated");
+                app_status(a, "Duplicado");
             }
             return;
         }
@@ -555,8 +555,8 @@ void pl_input(App *a, In *in)
                 int ok = engine_clip_resize(p, ci, bars);
                 app_unlock();
                 char b[40];
-                if (ok) snprintf(b, sizeof(b), "Clip length: %d bar%s", bars, bars == 1 ? "" : "s");
-                else snprintf(b, sizeof(b), "No room to make it longer");
+                if (ok) snprintf(b, sizeof(b), "Tamanho do clipe: %d%.0s", bars, bars == 1 ? "" : "s");
+                else snprintf(b, sizeof(b), "Sem espaco para aumentar");
                 app_status(a, b);
             }
         }
@@ -568,14 +568,14 @@ void pl_input(App *a, In *in)
             uint8_t *l = &p->gb.lane[a->plBar];
             *l = *l ? 0 : (uint8_t)(p->gb.timeSlot + 1);
             char b[64];
-            if (*l) snprintf(b, sizeof(b), "Gross Beef \"%s\" in bar %d", gb_slot_name(&p->gb, 0, *l - 1), a->plBar + 1);
-            else snprintf(b, sizeof(b), "Gross Beef off in bar %d", a->plBar + 1);
+            if (*l) snprintf(b, sizeof(b), "Gross Beef \"%s\" no comp. %d", gb_slot_name(&p->gb, 0, *l - 1), a->plBar + 1);
+            else snprintf(b, sizeof(b), "Gross Beef desl no comp. %d", a->plBar + 1);
             app_status(a, b);
             audio_gb_prepare();
         }
         if (in->down & BT_CRO) {
             p->playFrom = (uint16_t)a->plBar;
-            app_status(a, "Song plays from here");
+            app_status(a, "A musica toca daqui");
         }
         if (in->down & BT_CIR) {
             hist_push(a);
@@ -598,7 +598,7 @@ void pl_input(App *a, In *in)
             app_lock();
             p->autos[ai].used = 0;
             app_unlock();
-            app_status(a, "Automation clip deleted");
+            app_status(a, "Automacao apagada");
         }
         if (in->down & BT_TRI) patmenu_open(a);
         if (in->stickX) {
@@ -621,7 +621,7 @@ void pl_input(App *a, In *in)
     }
     if ((in->down & BT_CRO) && nsel && ci < 0) {
         sel_clear(a);
-        app_status(a, "Selection cleared");
+        app_status(a, "Selecao limpa");
         return;
     }
     if ((in->down & BT_CIR) && nsel) {
@@ -631,7 +631,7 @@ void pl_input(App *a, In *in)
             if (p->clips[i].used && (p->clips[i].flags & CLIP_SEL)) engine_clip_remove(p, i);
         app_unlock();
         char b[40];
-        snprintf(b, sizeof(b), "%d clip%s deleted", nsel, nsel == 1 ? "" : "s");
+        snprintf(b, sizeof(b), "Apagados: %d%.0s", nsel, nsel == 1 ? "" : "s");
         app_status(a, b);
         return;
     }
@@ -652,7 +652,7 @@ void pl_input(App *a, In *in)
                 r = engine_clip_add(p, a->plTrack, a->plBar, a->plBrush);
                 app_unlock();
             }
-            if (r < 0) app_status(a, "No room for the clip here");
+            if (r < 0) app_status(a, "Sem espaco para o clipe");
             else a->plBar += engine_pattern_bars(p, a->plBrush) - 1;
         }
     }
@@ -717,7 +717,7 @@ void pl_touch(App *a, In *in)
     if (y >= PL_RY && y < PL_Y) {
         if (in->tDown) {
             p->playFrom = (uint16_t)bar;
-            app_status(a, "Song plays from here");
+            app_status(a, "A musica toca daqui");
         }
         return;
     }

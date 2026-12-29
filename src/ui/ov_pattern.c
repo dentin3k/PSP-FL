@@ -6,8 +6,8 @@
 #include "storage.h"
 
 enum { PM_NEW, PM_RENAME, PM_CLONE, PM_COLOUR, PM_DELETE, PM_SEP, PM_AUTO, PM_TRENAME, PM_TCOLOUR, PM_N };
-static const char *k_pm[PM_N] = { "New empty pattern", "Rename pattern", "Clone pattern", "Pattern colour...", "Delete pattern", "",
-    "New automation clip...", "Rename track", "Track colour..." };
+static const char *k_pm[PM_N] = { "Novo padrao vazio", "Renomear padrao", "Clonar padrao", "Cor do padrao...", "Apagar padrao", "",
+    "Nova automacao...", "Renomear faixa", "Cor da faixa..." };
 #define PM_X 150
 #define PM_Y (TB_H + 40)
 #define PM_W 180
@@ -32,7 +32,7 @@ void patmenu_draw(App *a, Surf *s)
 {
     Project *p = &a->proj;
     char t[48];
-    snprintf(t, sizeof(t), "Pattern - %s", p->pat[p->curPat].name);
+    snprintf(t, sizeof(t), "Padrao - %s", p->pat[p->curPat].name);
     int h = pm_y(PM_N) - PM_Y + 4;
     ui_dialog(s, PM_X, PM_Y, PM_W, h, t);
     for (int i = 0; i < PM_N; i++) {
@@ -43,7 +43,7 @@ void patmenu_draw(App *a, Surf *s)
         }
         if (i == s_pm) gfx_fill(s, PM_X + 3, y, PM_W - 6, PM_RH - 1, HEXC(0x4A555C));
         char b[48];
-        if (i == PM_TRENAME || i == PM_TCOLOUR) snprintf(b, sizeof(b), "%s  (track %d)", k_pm[i], a->plTrack + 1);
+        if (i == PM_TRENAME || i == PM_TCOLOUR) snprintf(b, sizeof(b), "%s  (faixa %d)", k_pm[i], a->plTrack + 1);
         else snprintf(b, sizeof(b), "%s", k_pm[i]);
         ui_text_box(s, F_SMALL, PM_X + 10, y, PM_W - 20, PM_RH - 1, b, i == s_pm ? HEXC(0xFFC27A) : C_TEXT, AL_L);
     }
@@ -63,10 +63,10 @@ void patmenu_input(App *a, In *in)
         for (int i = 0; i < DSFL_PATTERNS; i++)
             if (engine_pattern_empty(p, i)) {
                 act_set_pattern(a, i);
-                app_status(a, "New empty pattern - fill it in the Channel rack");
+                app_status(a, "Padrao novo - preencha em Canais");
                 return;
             }
-        app_status(a, "All 32 patterns are in use");
+        app_status(a, "Os 32 padroes estao em uso");
         break;
     case PM_RENAME: kb_open(a, KB_PATTERN, p->pat[cur].name); break;
     case PM_CLONE: {
@@ -74,10 +74,10 @@ void patmenu_input(App *a, In *in)
         app_lock();
         int d = engine_pattern_clone(p, cur);
         app_unlock();
-        if (d < 0) app_status(a, "No empty pattern to clone into");
+        if (d < 0) app_status(a, "Sem padrao vazio para clonar");
         else {
             act_set_pattern(a, d);
-            app_status(a, "Cloned - now editing the copy");
+            app_status(a, "Clonado - editando a copia");
         }
         break;
     }
@@ -87,7 +87,7 @@ void patmenu_input(App *a, In *in)
         app_lock();
         engine_pattern_delete(p, cur);
         app_unlock();
-        app_status(a, "Pattern deleted (Undo: L + Circle)");
+        app_status(a, "Padrao apagado (L + O desfaz)");
         break;
     case PM_AUTO: autotgt_open(a); break;
     case PM_TRENAME: kb_open(a, KB_TRACK, p->trackName[a->plTrack]); break;
@@ -125,8 +125,8 @@ void colour_draw(App *a, Surf *s)
 {
     Project *p = &a->proj;
     char t[48];
-    snprintf(t, sizeof(t), "Colour - %s", s_target == COL_CHANNEL ? p->ch[s_idx].name : s_target == COL_PATTERN ? p->pat[s_idx].name : "track");
-    if (s_target == COL_TRACK) snprintf(t, sizeof(t), "Colour - track %d", s_idx + 1);
+    snprintf(t, sizeof(t), "Cor - %s", s_target == COL_CHANNEL ? p->ch[s_idx].name : s_target == COL_PATTERN ? p->pat[s_idx].name : "track");
+    if (s_target == COL_TRACK) snprintf(t, sizeof(t), "Cor - faixa %d", s_idx + 1);
     ui_dialog(s, CP_X, CP_Y, CP_W, CP_H, t);
     int gx = CP_X + (CP_W - (4 * CP_SW + 3 * CP_GAP)) / 2, gy = CP_Y + TITLE_H + 8;
     for (int i = 0; i < DSFL_COLOURS; i++) {
@@ -138,7 +138,7 @@ void colour_draw(App *a, Surf *s)
     }
     if (s_target != COL_PATTERN) {
         int by = gy + 4 * (CP_SH + 4) + 2;
-        ui_btn(s, gx, by, 4 * CP_SW + 3 * CP_GAP, 14, "Automatic", 0, s_sel == 0);
+        ui_btn(s, gx, by, 4 * CP_SW + 3 * CP_GAP, 14, "Automatica", 0, s_sel == 0);
     }
 }
 
@@ -157,7 +157,7 @@ void colour_input(App *a, In *in)
         if (slot) *slot = (uint8_t)s_sel;
         else a->proj.pat[s_idx].color = (uint8_t)(s_sel - 1);
         a->overlay = OV_NONE;
-        app_status(a, s_sel ? "Colour set" : "Colour: automatic");
+        app_status(a, s_sel ? "Cor definida" : "Cor: automatica");
     }
 }
 
@@ -195,23 +195,23 @@ static void usb_icon(Surf *s, int x, int y, Col c)
 void usb_draw(App *a, Surf *s)
 {
     (void)a;
-    ui_dialog(s, UB_X, UB_Y, UB_W, UB_H, "USB - add sounds from your PC");
+    ui_dialog(s, UB_X, UB_Y, UB_W, UB_H, "USB - por sons do PC");
     int st = s_usbErr ? -1 : plat_usb_state();
-    static const char *const k_state[] = { "Starting USB...", "Plug the USB cable into your PC", "Cable in - waiting for the PC",
-        "Connected - your PC can see the Memory Stick" };
-    const char *msg = st < 0 ? "USB didn't start (needs PRO or ARK custom firmware)" : k_state[st];
+    static const char *const k_state[] = { "Iniciando USB...", "Ligue o cabo USB no PC", "Cabo ligado - aguardando o PC",
+        "Conectado - o PC ve o cartao" };
+    const char *msg = st < 0 ? "USB falhou (precisa de CFW)" : k_state[st];
     Col mc = st < 0 ? C_REC : st == 3 ? C_GREEN : HEXC(0xFFC27A);
     int y = UB_Y + TITLE_H + 10;
     usb_icon(s, UB_X + 14, y, st == 3 ? C_GREEN : HEXC(0xAEB9C0));
     ui_text_box(s, F_SMALL, UB_X + 46, y + 8, UB_W - 56, 14, msg, mc, AL_L);
-    static const char *const k_steps[] = { "1.  Plug the PSP into your PC with a USB cable",
-        "2.  WAVs go in  PSP\\GAME\\PSPFL\\samples", "     drum kit folders go in  PSP\\GAME\\PSPFL\\kits",
-        "3.  Eject the PSP on the PC, then press  \x0F  here" };
+    static const char *const k_steps[] = { "1.  Ligue o PSP no PC por USB",
+        "2.  WAVs em  PSP\\GAME\\PSPFL\\samples", "     kits em  PSP\\GAME\\PSPFL\\kits",
+        "3.  Ejete no PC e aperte  \x0F  aqui" };
     y += 40;
     gfx_hline(s, UB_X + 8, y - 6, UB_W - 16, C_LINE);
     for (int i = 0; i < 4; i++)
         ui_text_box(s, F_SMALL, UB_X + 14, y + i * 17, UB_W - 28, 15, k_steps[i], st < 0 ? HEXC(0x7E8A91) : C_TEXT, AL_L);
-    ui_text_box(s, F_SMALL, UB_X + 14, y + 4 * 17 + 2, UB_W - 28, 14, "New sounds show first under Recently added",
+    ui_text_box(s, F_SMALL, UB_X + 14, y + 4 * 17 + 2, UB_W - 28, 14, "Sons novos ficam em Recentes",
         HEXC(0x9AA6AD), AL_L);
 }
 
@@ -222,13 +222,13 @@ void usb_input(App *a, In *in)
     storage_block(0);
     a->overlay = OV_NONE;
     if (s_usbErr) {
-        app_status(a, "USB didn't start - use the PSP's own USB Connection");
+        app_status(a, "USB falhou - use a conexao do PSP");
         return;
     }
     int n = browser_usb_end();
     char m[64];
-    if (n) snprintf(m, sizeof(m), "%d new sound%s - they're at the top of Recently added", n, n == 1 ? "" : "s");
-    else snprintf(m, sizeof(m), "USB off - no new sounds found");
+    if (n) snprintf(m, sizeof(m), "Sons novos: %d%.0s - veja em Recentes", n, n == 1 ? "" : "s");
+    else snprintf(m, sizeof(m), "USB desligado - nada novo");
     act_set_screen(a, SC_BROWSER);
     app_status(a, m);
 }

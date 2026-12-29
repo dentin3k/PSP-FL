@@ -11,8 +11,8 @@
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
 enum { M_NEW, M_OPEN, M_SAVE, M_SAVEAS, M_SEP1, M_EXPSONG, M_EXPPAT, M_MIDI, M_USB, M_SHARE, M_SEP2, M_BPM, M_SWING, M_METRO, M_GB, M_SEP3, M_SETTINGS, M_THEME, M_HELP, M_QUIT, M_N };
-static const char *k_menu[M_N] = { "New song...", "Open song...", "Save", "Save as...", "", "Export song as WAV", "Export pattern as WAV",
-    "Import MIDI...", "USB: add sounds...", "Share to phone...", "", "Tempo", "Swing", "Metronome", "Gross Beef...", "", "Settings...", "Theme...", "How to use PSP-FL", "Quit" };
+static const char *k_menu[M_N] = { "Nova musica...", "Abrir musica...", "Salvar", "Salvar como...", "", "Exportar musica WAV", "Exportar padrao WAV",
+    "Importar MIDI...", "USB: por sons...", "Enviar ao celular...", "", "Tempo", "Swing", "Metronomo", "Gross Beef...", "", "Ajustes...", "Tema...", "Como usar o PSP-FL", "Sair" };
 #define MN_X 2
 #define MN_Y (TB_H - 1)
 #define MN_W 190
@@ -47,9 +47,9 @@ void menu_draw(App *a, Surf *s)
         char v[24] = "";
         if (i == M_BPM) snprintf(v, sizeof(v), cur ? "< %d >" : "%d", a->proj.bpm);
         if (i == M_SWING) snprintf(v, sizeof(v), cur ? "< %d%% >" : "%d%%", a->proj.swing);
-        if (i == M_METRO) snprintf(v, sizeof(v), "%s", a->proj.metro ? "on" : "off");
-        if (i == M_GB) snprintf(v, sizeof(v), "%s", a->proj.gb.on ? "on" : gb_lane_active(&a->proj.gb) ? "some bars" : "off");
-        if (i == M_SAVE && a->dirty) snprintf(v, sizeof(v), "unsaved");
+        if (i == M_METRO) snprintf(v, sizeof(v), "%s", a->proj.metro ? "sim" : "nao");
+        if (i == M_GB) snprintf(v, sizeof(v), "%s", a->proj.gb.on ? "sim" : gb_lane_active(&a->proj.gb) ? "alguns" : "nao");
+        if (i == M_SAVE && a->dirty) snprintf(v, sizeof(v), "nao salvo");
         ui_text_box(s, F_SMALL, MN_X + 124, y, MN_W - 132, MN_RH, v, i == M_SAVE ? C_ACCENT : C_TEXT, AL_R);
     }
 }
@@ -111,7 +111,7 @@ void kb_open(App *a, int target, const char *init)
 
 void kb_draw(App *a, Surf *s)
 {
-    static const char *t[] = { "Song name", "Channel name", "Pattern name", "Track name", "Template name", "Song folder name" };
+    static const char *t[] = { "Nome da musica", "Nome do canal", "Nome do padrao", "Nome da faixa", "Nome do modelo", "Nome da pasta" };
     ui_dialog(s, KB_X, KB_Y, KB_W, KB_H, t[a->kbTarget]);
     int y = KB_Y + TITLE_H + 6;
     gfx_fill(s, KB_X + 8, y, KB_W - 16, 18, C_LCD);
@@ -150,7 +150,7 @@ void kb_input(App *a, In *in)
     if ((in->down & BT_START) && (a->kbTarget == KB_TEMPLATE || a->kbTarget == KB_COLLECT)) {
         a->overlay = OV_NONE;
         if (!a->kbLen) {
-            app_status(a, "Type a name first");
+            app_status(a, "Digite um nome");
             return;
         }
         if (a->kbTarget == KB_TEMPLATE) act_save_template(a, a->kbBuf);
@@ -211,8 +211,8 @@ static void scan(App *a)
 {
     s_nf = s_nBuilt = 0;
     if (a->fileMode == 2) {
-        snprintf(s_files[s_nf++], 48, "Empty song (no beat)");
-        snprintf(s_files[s_nf++], 48, "Starter beat");
+        snprintf(s_files[s_nf++], 48, "Musica vazia (sem batida)");
+        snprintf(s_files[s_nf++], 48, "Batida inicial");
         s_nBuilt = 2;
     }
     char dir[DSFL_PATH_MAX];
@@ -259,12 +259,12 @@ void files_draw(App *a, Surf *s)
         scan(a);
         a->ovArg = 1000 + a->fileMode;
     }
-    static const char *k_t[3] = { "Open song  (PSPFL/projects)", "Import MIDI  (PSPFL/midi)", "New song - start from" };
+    static const char *k_t[3] = { "Abrir  (PSPFL/projects)", "Importar MIDI  (PSPFL/midi)", "Nova musica - comecar de" };
     ui_dialog(s, FD_X, FD_Y, FD_W, FD_H, k_t[a->fileMode]);
     int y0 = FD_Y + TITLE_H + 4;
     if (!s_nf) {
-        ui_text_c(s, F_SMALL, FD_X, FD_W, y0 + 60, a->fileMode ? "No .mid files in PSPFL/midi yet" : "No saved songs yet", C_TEXT);
-        ui_text_c(s, F_SMALL, FD_X, FD_W, y0 + 76, a->fileMode ? "Add .mid files with USB: add sounds" : "DS-FL .dsfl songs open here too", HEXC(0xAEB9C0));
+        ui_text_c(s, F_SMALL, FD_X, FD_W, y0 + 60, a->fileMode ? "Nenhum .mid em PSPFL/midi" : "Nenhuma musica salva", C_TEXT);
+        ui_text_c(s, F_SMALL, FD_X, FD_W, y0 + 76, a->fileMode ? "Ponha .mid com USB: por sons" : "Musicas .dsfl tambem abrem", HEXC(0xAEB9C0));
         return;
     }
     a->ovScroll = ui_keep_visible(a->ovSel, a->ovScroll, FD_ROWS, s_nf);
@@ -313,7 +313,7 @@ void files_input(App *a, In *in)
             audio_stop();
             audio_replace_project(&p);
             a->projFile[0] = 0;
-            act_project_changed(a, "MIDI imported - Save keeps it");
+            act_project_changed(a, "MIDI importado - salve");
         } else app_status(a, err);
     }
 }
@@ -322,10 +322,10 @@ static const struct {
     const char *name;
     int n;
     int8_t iv[5];
-} k_chords[] = { { "Single note", 1, { 0 } }, { "Major", 3, { 0, 4, 7 } }, { "Minor", 3, { 0, 3, 7 } }, { "Minor 7", 4, { 0, 3, 7, 10 } },
-    { "Major 7", 4, { 0, 4, 7, 11 } }, { "Dominant 7", 4, { 0, 4, 7, 10 } }, { "Minor 9", 5, { 0, 3, 7, 10, 14 } },
-    { "Sus 2", 3, { 0, 2, 7 } }, { "Sus 4", 3, { 0, 5, 7 } }, { "Diminished", 3, { 0, 3, 6 } }, { "Power", 2, { 0, 7 } },
-    { "Octave", 2, { 0, 12 } } };
+} k_chords[] = { { "Nota unica", 1, { 0 } }, { "Maior", 3, { 0, 4, 7 } }, { "Menor", 3, { 0, 3, 7 } }, { "Menor 7", 4, { 0, 3, 7, 10 } },
+    { "Maior 7", 4, { 0, 4, 7, 11 } }, { "Dominante 7", 4, { 0, 4, 7, 10 } }, { "Menor 9", 5, { 0, 3, 7, 10, 14 } },
+    { "Sus 2", 3, { 0, 2, 7 } }, { "Sus 4", 3, { 0, 5, 7 } }, { "Diminuto", 3, { 0, 3, 6 } }, { "Power", 2, { 0, 7 } },
+    { "Oitava", 2, { 0, 12 } } };
 #define NCHORDS (int)(sizeof(k_chords) / sizeof(k_chords[0]))
 int chord_count(void) { return NCHORDS; }
 int chord_notes(int i, int8_t *iv)
@@ -342,7 +342,7 @@ const char *chord_name(int i) { return k_chords[i].name; }
 void chord_draw(App *a, Surf *s)
 {
     int h = TITLE_H + 6 + NCHORDS * 14 + 4;
-    ui_dialog(s, CD_X, CD_Y, CD_W, h, "Chord stamp");
+    ui_dialog(s, CD_X, CD_Y, CD_W, h, "Acordes");
     for (int i = 0; i < NCHORDS; i++) {
         int y = CD_Y + TITLE_H + 4 + i * 14, cur = i == a->chord;
         if (cur) gfx_fill(s, CD_X + 3, y, CD_W - 6, 14, HEXC(0x55626A));
@@ -363,73 +363,73 @@ void chord_input(App *a, In *in)
 typedef struct { const char *keys, *what; } HelpRow;
 typedef struct { const char *title, *intro; HelpRow rows[9]; } HelpPage;
 static const HelpPage k_help[] = {
-    { "Basics", "These work in every window.",
-        { { "\x12  \x13", "Tap: next / previous window" }, { "\x11", "Play / stop" }, { "\x1D", "Pattern or song mode" },
-          { "\x1C", "Menu: new, open, save, export, MIDI, settings" }, { "\x12+\x0F", "Undo" }, { "\x13+\x0F", "Redo" },
-          { "\x10", "Options for what's under the cursor" }, { "\x06", "Turns the knob under the cursor (see Knobs)" },
-          { "Vita", "Tap / drag on screen, back pad = L / R (Settings > Touch)" } } },
-    { "Browser", "Find sounds and load them.",
-        { { "\x18\x19", "Move through the list" }, { "\x1B  \x1A", "Open / close a folder" },
-          { "\x0E", "Load the sound in a new channel" }, { "\x10", "On a folder: load it as a drum kit" },
-          { "\x12+\x18\x19", "Jump a page" }, { "", "WAVs play when you stop on them" },
-          { "\x10", "On a WAV: drop it in the playlist as audio" },
-          { "", "Swap a channel's sound: Rack, \x10 on it, Sound" }, { "\x1C", "USB: add sounds: copy WAVs from a PC" } } },
-    { "Channel rack", "Steps for every channel in the pattern.",
-        { { "\x05", "Move" }, { "\x0E  \x0F", "Step on / off,  clear the step" }, { "\x06", "On a step: velocity \x1E, pitch \x1F" },
-          { "\x13+\x0E", "On a step: hi-hat roll x2 / x3 / x4" }, { "\x13+\x18\x19", "Next / previous pattern" },
-          { "\x12+\x18\x19", "Tempo" }, { "\x12+\x1A\x1B", "Pattern length" },
-          { "\x0E  \x0F  \x06", "On a name: hear it, mute, volume / pan" }, { "\x10", "Channel settings: colour, rename  (+ adds one)" } } },
-    { "Rack combos", "Extra moves in the channel rack.",
-        { { "\x12+\x11", "Fill steps: every 4, again: 2, again: 8" }, { "\x13+\x11", "Clear this channel's steps" },
-          { "\x12+\x13+\x11", "Clone the pattern" }, { "\x12+\x13+\x10", "Duplicate the channel" },
-          { "\x12+\x13+\x0F", "Mute the channel" }, { "\x12+\x13+\x0E", "Solo the channel" },
-          { "\x12+\x13+\x1A\x1B", "Shift the steps left / right" }, { "\x12+\x13+\x18\x19", "All step velocities up / down" } } },
-    { "Piano roll", "Notes for the selected channel.",
-        { { "\x18\x19  \x1A\x1B", "Key,  time" }, { "\x0E  \x0F", "Add a note (or chord),  delete it" },
-          { "\x06", "Length \x1F, velocity \x1E" }, { "\x13+\x05", "Move the note under the cursor" },
-          { "\x13+\x0E", "On a note: slide into it" }, { "\x12+\x18\x19", "Octave" }, { "\x12+\x1A\x1B", "Snap" },
-          { "\x12+\x0E", "Snap on / off (move notes off the grid)" },
-          { "\x10", "Chord stamp: major, minor, 7ths, 9ths..." } } },
-    { "Playlist", "Arrange patterns into the song.",
-        { { "\x18\x19  \x1A\x1B", "Track,  bar" }, { "\x0E  \x0F", "Place the pattern,  delete the clip" },
-          { "\x12+\x18\x19", "Pick the pattern (list on the left)" },
-          { "\x10", "Pattern menu: new, clone, colour, automation" },
-          { "\x06  \x12+\x1A\x1B", "On a clip: longer / shorter" }, { "\x0E", "On an automation clip: edit its curve" },
-          { "\x13+\x05", "Move a clip" }, { "\x12+\x0E  \x12+\x0F", "Play from here,  mute the track" },
-          { "\x12+\x10", "Gross Beef in this bar (orange line)" } } },
-    { "Select + copy", "Piano roll and playlist, like Ctrl in FL.",
-        { { "\x13+\x06", "Box-select notes or clips (copies them)" }, { "\x12+\x13+\x06", "Box over every key / track" },
-          { "\x12+\x13+\x11", "Select everything" }, { "\x13+\x05", "Move what's selected" },
-          { "\x12+\x11  \x13+\x11", "Duplicate after itself,  paste here" }, { "\x12+\x10", "Roll: legato (stretch to the next note)" },
-          { "\x13+\x10  \x13+\x0E", "Cut here: roll note,  playlist clip" }, { "\x0F  \x0E", "Delete selection,  \x0E on empty: deselect" },
-          { "\x12+\x06", "Zoom in / out" } } },
-    { "Sampler + Slyce-X", "\x10 on a channel, then Slyce-X or Reverse.",
-        { { "Slyce-X", "Off, auto (by hits), 4, 8, 16, 32 slices" }, { "", "Slice 1 plays on C4, slice 2 on C#4..." },
-          { "", "Play the slices in the piano roll to flip it" }, { "Reverse", "Plays the WAV backwards" },
-          { "\x10", "Browser, on a WAV: drop it in the playlist" }, { "", "WAV, OGG and FL Studio's own WAVs load" },
+    { "Basico", "Valem em todas as telas.",
+        { { "\x12  \x13", "Toque: proxima / anterior" }, { "\x11", "Tocar / parar" }, { "\x1D", "Modo padrao ou musica" },
+          { "\x1C", "Menu: novo, abrir, salvar, exportar, MIDI" }, { "\x12+\x0F", "Desfazer" }, { "\x13+\x0F", "Refazer" },
+          { "\x10", "Opcoes do item no cursor" }, { "\x06", "Gira o botao no cursor" },
+          { "Vita", "Toque na tela, traseira = L / R" } } },
+    { "Sons", "Ache e carregue sons.",
+        { { "\x18\x19", "Andar pela lista" }, { "\x1B  \x1A", "Abrir / fechar pasta" },
+          { "\x0E", "Carregar em canal novo" }, { "\x10", "Na pasta: carregar como kit" },
+          { "\x12+\x18\x19", "Pular pagina" }, { "", "WAVs tocam ao parar neles" },
+          { "\x10", "No WAV: por na playlist" },
+          { "", "Trocar som: Canais, \x10, Sound" }, { "\x1C", "USB: copiar WAVs do PC" } } },
+    { "Canais", "Passos de cada canal do padrao.",
+        { { "\x05", "Mover" }, { "\x0E  \x0F", "Liga/desliga o passo,  limpar" }, { "\x06", "No passo: forca \x1E, tom \x1F" },
+          { "\x13+\x0E", "No passo: repetir x2 / x3 / x4" }, { "\x13+\x18\x19", "Proximo / anterior padrao" },
+          { "\x12+\x18\x19", "Tempo" }, { "\x12+\x1A\x1B", "Tamanho do padrao" },
+          { "\x0E  \x0F  \x06", "No nome: ouvir, mudo, volume/pan" }, { "\x10", "Ajustes do canal  (+ cria um)" } } },
+    { "Atalhos", "Atalhos da tela de canais.",
+        { { "\x12+\x11", "Preencher: 4, de novo 2, 8" }, { "\x13+\x11", "Limpar passos do canal" },
+          { "\x12+\x13+\x11", "Clonar o padrao" }, { "\x12+\x13+\x10", "Duplicar o canal" },
+          { "\x12+\x13+\x0F", "Silenciar o canal" }, { "\x12+\x13+\x0E", "Solo no canal" },
+          { "\x12+\x13+\x1A\x1B", "Mover passos para os lados" }, { "\x12+\x13+\x18\x19", "Forca de todos os passos" } } },
+    { "Piano roll", "Notas do canal selecionado.",
+        { { "\x18\x19  \x1A\x1B", "Tecla,  tempo" }, { "\x0E  \x0F", "Criar nota/acorde,  apagar" },
+          { "\x06", "Duracao \x1F, forca \x1E" }, { "\x13+\x05", "Mover a nota no cursor" },
+          { "\x13+\x0E", "Na nota: deslizar" }, { "\x12+\x18\x19", "Oitava" }, { "\x12+\x1A\x1B", "Grade" },
+          { "\x12+\x0E", "Grade liga/desliga" },
+          { "\x10", "Acordes: maior, menor, 7, 9..." } } },
+    { "Playlist", "Monte a musica com padroes.",
+        { { "\x18\x19  \x1A\x1B", "Faixa,  compasso" }, { "\x0E  \x0F", "Por o padrao,  apagar clipe" },
+          { "\x12+\x18\x19", "Escolher padrao (lista)" },
+          { "\x10", "Menu: novo, clonar, cor" },
+          { "\x06  \x12+\x1A\x1B", "No clipe: maior / menor" }, { "\x0E", "Na automacao: editar curva" },
+          { "\x13+\x05", "Mover um clipe" }, { "\x12+\x0E  \x12+\x0F", "Tocar daqui,  silenciar faixa" },
+          { "\x12+\x10", "Gross Beef neste compasso" } } },
+    { "Selecionar + copiar", "No piano roll e na playlist.",
+        { { "\x13+\x06", "Selecionar em caixa (copia)" }, { "\x12+\x13+\x06", "Caixa em todas as linhas" },
+          { "\x12+\x13+\x11", "Selecionar tudo" }, { "\x13+\x05", "Mover a selecao" },
+          { "\x12+\x11  \x13+\x11", "Duplicar,  colar aqui" }, { "\x12+\x10", "Roll: legato" },
+          { "\x13+\x10  \x13+\x0E", "Cortar: nota ou clipe" }, { "\x0F  \x0E", "Apagar,  \x0E no vazio: desmarcar" },
+          { "\x12+\x06", "Aproximar / afastar" } } },
+    { "Sampler + Slyce-X", "\x10 no canal, Slyce-X ou Reverse.",
+        { { "Slyce-X", "Desl, auto, 4, 8, 16, 32 cortes" }, { "", "Corte 1 em C4, corte 2 em C#4..." },
+          { "", "Toque os cortes no piano roll" }, { "Reverse", "Toca o WAV ao contrario" },
+          { "\x10", "Sons, no WAV: por na playlist" }, { "", "Carrega WAV e OGG" },
           { "", "Wavetables (Serum) folder: \x0E osc A, \x10 osc B" },
-          { "", "Quadrosphere: 4-layer pads, keys, bells, lofi" } } },
-    { "Mixer", "Levels, pan and effects for every insert.",
-        { { "\x1A\x1B", "Pick an insert (16, scrolls)" }, { "\x18\x19", "Fader, pan, then the effects" }, { "\x06", "Turn it (see Knobs)" },
-          { "\x0E  \x0F", "Solo,  mute" }, { "", "Inserts: EQ, delay + reverb sends, duck" },
-          { "", "Master: soft clipper, delay, reverb" }, { "\x10", "Insert: its channel.  Master: Gross Beef" },
-          { "\x12+\x10", "Gross Beef on this insert (up to 4)" } } },
-    { "Knobs + faders", "One way to turn everything.",
-        { { "\x06 \x1E", "Turn.  Push further = turns faster" }, { "\x12/\x13 + \x06", "Same, ten times finer" },
-          { "\x12/\x13 + \x18\x19", "Nudge one step (hold: keeps turning)" }, { "\x12/\x13 + \x1A\x1B", "Jump a tenth of the range" },
-          { "\x1C", "Settings > Turn knobs with: stick or d-pad" },
-          { "", "L / R tapped on their own still switch windows" } } },
-    { "Gross Beef", "Time and volume effects, master or insert.",
-        { { "\x1C", "Menu > Gross Beef  (or \x10 on Master)" }, { "\x10", "TIME / VOLUME slots" },
-          { "\x0E", "On / off with the slot you're on" }, { "\x1B", "Edit the curve" }, { "\x06  \x0E", "Move a point,  add one" },
-          { "\x13+\x0E", "Delete a point" }, { "\x12+\x06", "Bend the curve" }, { "\x12+\x10", "Playlist: just this bar" } } },
-    { "Settings + files", "Saving, exporting and the app itself.",
-        { { "\x1C", "Save, Save as, Open, New, export WAV" }, { "\x1C", "USB: add sounds from a PC (no quitting)" },
-          { "\x1C", "Settings: buffer, CPU, knobs, stick" }, { "\x1C", "Theme: Classic, Dark, Candy, Game Boy, yours" },
-          { "", "Hold L + R at start: default settings" },
-          { "\x1C", "Save as: new name, template, or a folder" }, { "\x1C", "Share to phone: Wi-Fi page + QR code" },
-          { "", "Lost work? Open _autosave or _lastsong" },
-          { "", "Crash? Send PSP/GAME/PSPFL/boot_log.txt" } } },
+          { "", "Quadrosphere: 4 camadas" } } },
+    { "Mixer", "Volume, pan e efeitos.",
+        { { "\x1A\x1B", "Escolher insert (16)" }, { "\x18\x19", "Volume, pan e efeitos" }, { "\x06", "Girar" },
+          { "\x0E  \x0F", "Solo,  mudo" }, { "", "Inserts: EQ, delay, reverb, duck" },
+          { "", "Master: soft clipper, delay, reverb" }, { "\x10", "Insert: canal.  Master: Gross Beef" },
+          { "\x12+\x10", "Gross Beef no insert (ate 4)" } } },
+    { "Botoes", "Um jeito para girar tudo.",
+        { { "\x06 \x1E", "Girar.  Mais longe = rapido" }, { "\x12/\x13 + \x06", "Igual, 10x mais fino" },
+          { "\x12/\x13 + \x18\x19", "Um passo (segure: continua)" }, { "\x12/\x13 + \x1A\x1B", "Pular 10%" },
+          { "\x1C", "Ajustes: analogico ou direcional" },
+          { "", "L / R sozinhos trocam de tela" } } },
+    { "Gross Beef", "Efeitos de tempo e volume.",
+        { { "\x1C", "Menu > Gross Beef" }, { "\x10", "Slots TEMPO / VOLUME" },
+          { "\x0E", "Liga/desliga o slot" }, { "\x1B", "Editar a curva" }, { "\x06  \x0E", "Mover ponto,  criar" },
+          { "\x13+\x0E", "Apagar ponto" }, { "\x12+\x06", "Curvar" }, { "\x12+\x10", "Playlist: so este compasso" } } },
+    { "Ajustes + arquivos", "Salvar, exportar e o app.",
+        { { "\x1C", "Salvar, abrir, novo, exportar" }, { "\x1C", "USB: por sons do PC" },
+          { "\x1C", "Ajustes: buffer, CPU, controles" }, { "\x1C", "Temas: Classic, Dark, Candy..." },
+          { "", "L + R ao abrir: ajustes padrao" },
+          { "\x1C", "Salvar como: nome, modelo, pasta" }, { "\x1C", "Celular: Wi-Fi + QR code" },
+          { "", "Perdeu? Abra _autosave" },
+          { "", "Travou? Envie boot_log.txt" } } },
 };
 #define NHELP (int)(sizeof(k_help) / sizeof(k_help[0]))
 #define HP_X 8
@@ -443,7 +443,7 @@ static const HelpPage k_help[] = {
 
 void help_draw(App *a, Surf *s)
 {
-    ui_dialog(s, HP_X, HP_Y, HP_W, HP_H, "How to use PSP-FL");
+    ui_dialog(s, HP_X, HP_Y, HP_W, HP_H, "Como usar o PSP-FL");
     int top = HP_Y + TITLE_H + 4, bottom = HP_Y + HP_H - 5;
 
     gfx_fill(s, HP_X + 5, top, HP_TW, bottom - top, HEXC(0x2B3337));

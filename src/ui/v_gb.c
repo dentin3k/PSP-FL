@@ -33,12 +33,12 @@ static int s_kind, s_zone, s_pt, s_ctl, s_listSel[2] = { -1, -1 }, s_scroll[2];
 static const char *k_modeName(int m)
 {
     switch (m) {
-    case GBM_HOLD: return "hold";
+    case GBM_HOLD: return "segurar";
     case GBM_STAIRS: return "stairs";
     case GBM_PULSE: return "pulse";
     case GBM_WAVE: return "wave";
     case GBM_SMOOTH: return "smooth";
-    case GBM_CURVE2: return "curve 2";
+    case GBM_CURVE2: return "curva 2";
     default: return "curve";
     }
 }
@@ -63,7 +63,7 @@ static int gb_turn_on(App *a)
     int used = 0;
     for (int k = 1; k <= DSFL_MIX_INSERTS; k++) used += a->proj.insGb[k].on && k != s_trk;
     if (used >= MIX_GB_INS || !audio_gb_prepare_insert(&a->proj, s_trk)) {
-        app_status(a, "Gross Beef runs on up to 4 inserts at once");
+        app_status(a, "Gross Beef: no maximo 4 inserts");
         return 0;
     }
     S->on = 1;
@@ -193,23 +193,23 @@ void gb_draw(App *a, Surf *s)
     char l1[48], l2[48];
     if (sl.n > GB_EDIT_PTS) {
         snprintf(l1, sizeof(l1), "%s", sl.name);
-        snprintf(l2, sizeof(l2), "%d points - too detailed to edit", sl.n);
+        snprintf(l2, sizeof(l2), "%d pontos - demais para editar", sl.n);
     } else {
         const GBPoint *pt = &sl.pts[s_pt < sl.n ? s_pt : 0];
-        snprintf(l1, sizeof(l1), "point %d/%d  beat %.2f", s_pt + 1, sl.n, pt->x + 1.0f);
+        snprintf(l1, sizeof(l1), "ponto %d/%d  tempo %.2f", s_pt + 1, sl.n, pt->x + 1.0f);
         if (s_kind) snprintf(l2, sizeof(l2), "vol %d%%  %s %+.2f", (int)(pt->y * 100 + 0.5f), k_modeName(pt->mode), fabsf(pt->t) < 0.005f ? 0.0f : pt->t);
-        else snprintf(l2, sizeof(l2), "delay %.2f beat  %s %+.2f", (1 - pt->y) * 8.0f, k_modeName(pt->mode), fabsf(pt->t) < 0.005f ? 0.0f : pt->t);
+        else snprintf(l2, sizeof(l2), "atraso %.2f  %s %+.2f", (1 - pt->y) * 8.0f, k_modeName(pt->mode), fabsf(pt->t) < 0.005f ? 0.0f : pt->t);
     }
     ui_text_box(s, F_SMALL, rx + 6, CT_Y + 4, rw - 12, 13, l1, C_TEXT, AL_L);
     ui_text_box(s, F_SMALL, rx + 6, CT_Y + 18, rw - 12, 13, l2, s_kind ? C_GB_VOL : C_GB_TIME, AL_L);
-    const char *lane = s_trk ? "this insert only" : gb_lane_active(g) ? "song uses it in some bars" : "playlist: \x12+\x10 a bar";
+    const char *lane = s_trk ? "so este insert" : gb_lane_active(g) ? "usado em alguns compassos" : "playlist: \x12+\x10";
     ui_text_box(s, F_SMALL, rx + 6, CT_Y + 32, rw - 12, 13, lane, HEXC(0x8C979E), AL_L);
 }
 
 static GBEdit *editable(App *a)
 {
     GBEdit *e = gb_edit_for(&a->proj.gb, s_kind, cur_slot(a), 1);
-    if (!e) app_status(a, "This slot is too detailed to edit (or 8 slots are already edited)");
+    if (!e) app_status(a, "Slot complexo demais (ou limite de 8)");
     return e;
 }
 
@@ -243,7 +243,7 @@ void gb_input(App *a, In *in)
             if (e) {
                 hist_push(a);
                 e->used = 0;
-                app_status(a, "Slot back to the factory curve");
+                app_status(a, "Curva original restaurada");
             }
         } else if (in->down & BT_CRO) {
             if (gb_turn_on(a)) app_status(a, gb_slot_name(g, s_kind, slot));
@@ -293,13 +293,13 @@ void gb_input(App *a, In *in)
             memmove(&e->pts[s_pt], &e->pts[s_pt + 1], sizeof(GBPoint) * (size_t)(e->n - s_pt - 1));
             e->n--;
             s_pt--;
-            app_status(a, "Point deleted");
+            app_status(a, "Ponto apagado");
         }
         return;
     }
     if (in->down & BT_CRO) {
         if (e->n >= GB_EDIT_PTS) {
-            app_status(a, "No room for more points");
+            app_status(a, "Sem espaco para pontos");
             return;
         }
         int at = s_pt < e->n - 1 ? s_pt + 1 : s_pt;

@@ -77,14 +77,14 @@ static void battery_poll(App *a)
             act_backup(a);
             s_backupEdits = a->edits;
             s_backupAge = 15;
-        } else if (s_batWarned > 5 && !a->dirty) app_status(a, "Battery 5% - plug in the charger");
+        } else if (s_batWarned > 5 && !a->dirty) app_status(a, "Bateria 5% - carregue");
         s_batWarned = 5;
     } else if (s_bat <= 10 && s_batWarned > 10) {
         s_batWarned = 10;
-        app_status(a, "Battery 10% - save your song");
+        app_status(a, "Bateria 10% - salve");
     } else if (s_bat <= 20 && s_batWarned > 20) {
         s_batWarned = 20;
-        app_status(a, "Battery 20%");
+        app_status(a, "Bateria 20%");
     }
 }
 
@@ -456,7 +456,7 @@ static void handle(App *a, In *in)
     if ((in->down & BT_START) && !a->overlay) {
         a->proj.songMode ^= 1;
         audio_stop();
-        app_status(a, a->proj.songMode ? "SONG: plays the playlist" : "PAT: loops the pattern you're on");
+        app_status(a, a->proj.songMode ? "SONG: toca a playlist" : "PAT: repete o padrao atual");
         return;
     }
     switch (a->overlay) {
@@ -560,12 +560,12 @@ int main(int argc, char **argv)
     a->plZoom = 1;
     a->sndTarget = -1;
     a->mxRow = -2;
-    splash(a, "Starting...");
+    splash(a, "Iniciando...");
     plat_migrate_old_root();
     storage_init();
-    splash(a, "Starting audio...");
+    splash(a, "Iniciando audio...");
     audio_init(&a->proj, &a->tr);
-    splash(a, "Loading sounds...");
+    splash(a, "Carregando sons...");
     char msg[64];
     audio_load_kit_and_channels(msg, sizeof(msg));
     br_prepare();

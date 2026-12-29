@@ -35,7 +35,7 @@ static void tiny_text(Surf *s, int x, int y, const char *t, Col c)
 
 #define N_SNAPS 6
 static const int k_snaps[N_SNAPS] = { 1, 6, 12, 24, 48, 96 };
-static const char *k_snapName[N_SNAPS] = { "off", "1/4 step", "1/2 step", "step", "1/2 beat", "beat" };
+static const char *k_snapName[N_SNAPS] = { "nao", "1/4 passo", "1/2 passo", "passo", "1/2 tempo", "tempo" };
 static int s_lastSnap = DSFL_TICKS_PER_STEP;
 
 static int pat_ticks(App *a)
@@ -168,7 +168,7 @@ void roll_enter(App *a)
             if (p->notesIn[i][ch]) {
                 act_set_pattern(a, i);
                 char b[48];
-                snprintf(b, sizeof(b), "Pattern: %s", p->pat[i].name);
+                snprintf(b, sizeof(b), "Padrao: %s", p->pat[i].name);
                 app_status(a, b);
                 break;
             }
@@ -224,8 +224,8 @@ void roll_draw(App *a, Surf *s)
         if (k_snaps[i] == a->prSnap) si = i;
     snprintf(t, sizeof(t), "Piano roll - %s", c->name);
     int nsel = roll_sel_count(a);
-    if (nsel) snprintf(right, sizeof(right), "%s   snap %s   %d selected", p->pat[p->curPat].name, k_snapName[si], nsel);
-    else snprintf(right, sizeof(right), "%s   snap %s   stamp %s", p->pat[p->curPat].name, k_snapName[si],
+    if (nsel) snprintf(right, sizeof(right), "%s   grade %s   %d sel.", p->pat[p->curPat].name, k_snapName[si], nsel);
+    else snprintf(right, sizeof(right), "%s   grade %s   acorde %s", p->pat[p->curPat].name, k_snapName[si],
         chord_name(a->chord >= 0 && a->chord < chord_count() ? a->chord : 0));
     ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, t, right);
     int vt = vis_ticks(a), pt = pat_ticks(a);
@@ -327,7 +327,7 @@ void roll_draw(App *a, Surf *s)
     }
     if (under >= 0) {
         Note *n = &p->notes[under];
-        snprintf(t, sizeof(t), "%s  len %d.%d  vel %d", key_name(n->key, kn), n->len / DSFL_TICKS_PER_STEP,
+        snprintf(t, sizeof(t), "%s  dur %d.%d  forca %d", key_name(n->key, kn), n->len / DSFL_TICKS_PER_STEP,
             (n->len % DSFL_TICKS_PER_STEP) * 10 / DSFL_TICKS_PER_STEP, n->vel);
         int w = ui_tw(F_SMALL, t) + 10;
         gfx_round(s, PR_GX + PR_GW - w - 2, VEL_Y + 2, w, 12, HEXC(0x1B2124));
@@ -380,8 +380,8 @@ static void legato(App *a)
         if (next > n->start && next <= pt && next - n->start != n->len) n->len = (uint16_t)(next - n->start), done++;
     }
     char b[48];
-    if (done) snprintf(b, sizeof(b), "Legato: %d note%s now end where the next starts", done, done == 1 ? "" : "s");
-    else snprintf(b, sizeof(b), "Nothing to stretch - no later note");
+    if (done) snprintf(b, sizeof(b), "Legato em %d%.0s notas", done, done == 1 ? "" : "s");
+    else snprintf(b, sizeof(b), "Nada para esticar");
     app_status(a, b);
 }
 
@@ -401,7 +401,7 @@ static void duplicate(App *a, int under)
             if (p->notes[i].start + p->notes[i].len > hi) hi = p->notes[i].start + p->notes[i].len;
         }
     if (!n) {
-        app_status(a, "No notes to duplicate");
+        app_status(a, "Sem notas para duplicar");
         return;
     }
     int g = a->prSnap > 1 ? a->prSnap : DSFL_TICKS_PER_STEP;
@@ -410,13 +410,13 @@ static void duplicate(App *a, int under)
     for (int i = 0; i < n; i++) tmp[i].start = (uint16_t)(tmp[i].start - lo);
     int at = lo + span;
     if (at >= DSFL_MAX_STEPS * DSFL_TICKS_PER_STEP) {
-        app_status(a, "Pattern is full (64 steps)");
+        app_status(a, "Padrao cheio (64 passos)");
         return;
     }
     int added = paste_at(a, tmp, n, at, a->sel);
     a->prTick = at;
     char b[48];
-    snprintf(b, sizeof(b), "Duplicated %d note%s", added, added == 1 ? "" : "s");
+    snprintf(b, sizeof(b), "Notas duplicadas: %d%.0s", added, added == 1 ? "" : "s");
     app_status(a, b);
 }
 
@@ -436,7 +436,7 @@ static void cut_here(App *a)
         n->len = (uint16_t)(a->prTick - n->start);
         if (engine_note_add(p, &r) >= 0) cuts++;
     }
-    app_status(a, cuts ? "Cut at the cursor" : "Put the cursor inside a note to cut it");
+    app_status(a, cuts ? "Cortado no cursor" : "Ponha o cursor dentro da nota");
 }
 
 static int move_sel(App *a, int dk, int dt)
@@ -469,8 +469,8 @@ void roll_input(App *a, In *in)
         int k = roll_sel_count(a);
         copy_sel(a, -1);
         char b[64];
-        if (k) snprintf(b, sizeof(b), "%d selected + copied   (\x13+\x11 paste, \x12+\x11 duplicate)", k);
-        else snprintf(b, sizeof(b), "Nothing in the box");
+        if (k) snprintf(b, sizeof(b), "%d copiadas   (\x13+\x11 cola, \x12+\x11 duplica)", k);
+        else snprintf(b, sizeof(b), "Nada na caixa");
         app_status(a, b);
     }
     if (in->R && (in->stickX || in->stickY)) {
@@ -496,7 +496,7 @@ void roll_input(App *a, In *in)
             if (is_mine(a, &p->notes[i])) p->notes[i].flags |= NOTE_SEL;
         copy_sel(a, -1);
         char b[48];
-        snprintf(b, sizeof(b), "All %d notes selected + copied", roll_sel_count(a));
+        snprintf(b, sizeof(b), "%d notas copiadas", roll_sel_count(a));
         app_status(a, b);
         return;
     }
@@ -510,7 +510,7 @@ void roll_input(App *a, In *in)
                 if (z >= 0 && z < N_ZOOMS) {
                     a->prZoom = z;
                     char b[32];
-                    snprintf(b, sizeof(b), "Zoom: %d steps", k_zoomSteps[z] * DSFL_TICKS_PER_STEP < pt ? k_zoomSteps[z] : pt / DSFL_TICKS_PER_STEP);
+                    snprintf(b, sizeof(b), "Zoom: %d passos", k_zoomSteps[z] * DSFL_TICKS_PER_STEP < pt ? k_zoomSteps[z] : pt / DSFL_TICKS_PER_STEP);
                     app_status(a, b);
                 }
             }
@@ -548,22 +548,22 @@ void roll_input(App *a, In *in)
             s_lastSnap = a->prSnap;
             a->prTick -= a->prTick % a->prSnap;
         }
-        if (in->down & (BT_LEFT | BT_RIGHT | BT_CRO)) app_status(a, a->prSnap > 1 ? k_snapName[si] : "Snap off: notes move freely");
+        if (in->down & (BT_LEFT | BT_RIGHT | BT_CRO)) app_status(a, a->prSnap > 1 ? k_snapName[si] : "Grade desligada");
         if (a->prLowKey < 0) a->prLowKey = 0;
         if (a->prLowKey > 128 - PR_ROWS) a->prLowKey = 128 - PR_ROWS;
         return;
     }
     if (in->R) {
         if (in->down & BT_SQU) {
-            if (!s_clipN) app_status(a, "Clipboard is empty - select notes with \x13+\x06 first");
+            if (!s_clipN) app_status(a, "Nada copiado - use \x13+\x06");
             else {
                 hist_push(a);
                 app_lock();
                 int n = paste_at(a, s_clip, s_clipN, a->prTick, a->sel);
                 app_unlock();
                 char b[64];
-                if (n) snprintf(b, sizeof(b), "Pasted %d note%s", n, n == 1 ? "" : "s");
-                else snprintf(b, sizeof(b), "Those notes are already here - move the cursor first");
+                if (n) snprintf(b, sizeof(b), "Notas coladas: %d%.0s", n, n == 1 ? "" : "s");
+                else snprintf(b, sizeof(b), "Ja estao aqui - mova o cursor");
                 app_status(a, b);
             }
             return;
@@ -618,7 +618,7 @@ void roll_input(App *a, In *in)
         if (in->down & BT_CRO && under >= 0) {
             hist_push(a);
             p->notes[under].flags ^= NOTE_SLIDE;
-            app_status(a, p->notes[under].flags & NOTE_SLIDE ? "Slide on (glides into this note)" : "Slide off");
+            app_status(a, p->notes[under].flags & NOTE_SLIDE ? "Deslize ligado" : "Deslize desligado");
         }
         goto follow;
     }
@@ -638,7 +638,7 @@ void roll_input(App *a, In *in)
             }
         } else if (nsel) {
             roll_sel_clear(a);
-            app_status(a, "Selection cleared");
+            app_status(a, "Selecao limpa");
         } else place(a);
     }
     if ((in->held & BT_CRO) && g_set.noteCopyHold && s_holdNote >= 0 && s_holdNote == under && ++s_holdT == 20) {
@@ -646,7 +646,7 @@ void roll_input(App *a, In *in)
         a->prVel = p->notes[under].vel;
         s_brushFlags = p->notes[under].flags & NOTE_SLIDE;
         char b[64];
-        snprintf(b, sizeof(b), "Note copied (len %d.%d) - \x0E on an empty spot places it", a->prLen / DSFL_TICKS_PER_STEP,
+        snprintf(b, sizeof(b), "Nota copiada (%d.%d) - \x0E para por", a->prLen / DSFL_TICKS_PER_STEP,
             (a->prLen % DSFL_TICKS_PER_STEP) * 10 / DSFL_TICKS_PER_STEP);
         app_status(a, b);
     }
@@ -658,7 +658,7 @@ void roll_input(App *a, In *in)
                 if (is_mine(a, &p->notes[i]) && (p->notes[i].flags & NOTE_SEL)) engine_note_remove(p, i);
             app_unlock();
             char b[40];
-            snprintf(b, sizeof(b), "%d note%s deleted", nsel, nsel == 1 ? "" : "s");
+            snprintf(b, sizeof(b), "Notas apagadas: %d%.0s", nsel, nsel == 1 ? "" : "s");
             app_status(a, b);
         } else if (under >= 0) {
             hist_push(a);

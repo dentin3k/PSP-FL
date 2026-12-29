@@ -91,7 +91,7 @@ static int build(App *a, Cell *c)
     snprintf(c[n - 1].val, 28, "%+dc", ch->fine);
     knob(&c[n++], K_DRIVE, "DRIVE", ch->drive, 0, 127, 0);
     if (ch->drive) snprintf(c[n - 1].val, 28, "%d%%", ch->drive * 100 / 127);
-    else snprintf(c[n - 1].val, 28, "off");
+    else snprintf(c[n - 1].val, 28, "nao");
     row(r1, 5, CY + 72);
     int env = ch->type == CH_SYNTH || ch->type == CH_ROMPLER || ch->type == CH_DRAW || ch->type == CH_QUAD;
     int arp = ch->type != CH_SAMPLER && ch->type != CH_SLICER;
@@ -104,12 +104,12 @@ static int build(App *a, Cell *c)
         c[n].x = (int16_t)CX0, c[n].y = (int16_t)(CY + 128), c[n].w = (int16_t)w, c[n].h = 16;
         if (ch->type == CH_SLICER) {
             int m = s_sliceMode[a->sel];
-            snprintf(c[n].val, sizeof(c[n].val), m ? "%d even slices" : "%d slices (auto)", ch->nSlices);
-        } else snprintf(c[n].val, sizeof(c[n].val), "off");
+            snprintf(c[n].val, sizeof(c[n].val), m ? "%d cortes iguais" : "%d cortes (auto)", ch->nSlices);
+        } else snprintf(c[n].val, sizeof(c[n].val), "nao");
         n++;
         c[n].kind = CK_WIDE, c[n].id = K_REV, c[n].label = "Reverse";
         c[n].x = (int16_t)(CX0 + w + 8), c[n].y = (int16_t)(CY + 128), c[n].w = (int16_t)(CXW - w - 8), c[n].h = 16;
-        snprintf(c[n].val, sizeof(c[n].val), "%s", (ch->flags & CH_FLAG_REV) ? "on" : "off");
+        snprintf(c[n].val, sizeof(c[n].val), "%s", (ch->flags & CH_FLAG_REV) ? "sim" : "nao");
         n++;
     }
     if (env || arp) {
@@ -140,12 +140,12 @@ static int build(App *a, Cell *c)
     static const struct {
         int id;
         const char *l;
-    } btn[] = { { B_MUTE, "MUTE" }, { B_SOLO, "SOLO" }, { B_NAME, "RENAME" }, { B_COLOR, "COLOR" }, { B_CLONE, "CLONE" },
-        { B_CLEAR, "CLEAR" }, { B_DEL, "DELETE" } };
+    } btn[] = { { B_MUTE, "MUDO" }, { B_SOLO, "SOLO" }, { B_NAME, "NOME" }, { B_COLOR, "COR" }, { B_CLONE, "COPIA" },
+        { B_CLEAR, "LIMPAR" }, { B_DEL, "APAGAR" } };
     int nb = 7, gap = 6, bx = CX0, bw = (CXW - 6 * gap) / 7, by = CW_Y + CW_H - 24;
     if (ch->type == CH_SYRUM || ch->type == CH_QUAD) {
         memset(&c[n], 0, sizeof(Cell));
-        c[n].kind = CK_BTN, c[n].id = B_SYRUM, c[n].label = ch->type == CH_QUAD ? "EDIT" : "SYRUM";
+        c[n].kind = CK_BTN, c[n].id = B_SYRUM, c[n].label = ch->type == CH_QUAD ? "EDITAR" : "SYRUM";
         c[n].x = (int16_t)bx, c[n].y = (int16_t)by, c[n].w = 46, c[n].h = 16;
         n++;
         bx += 51;
@@ -203,7 +203,7 @@ void chan_draw(App *a, Surf *s)
     int n = build(a, c);
     if (a->chSel >= n) a->chSel = n - 1;
     char t[40];
-    snprintf(t, sizeof(t), "Channel settings - %s", a->proj.ch[a->sel].name);
+    snprintf(t, sizeof(t), "Ajustes do canal - %s", a->proj.ch[a->sel].name);
     ui_dialog(s, CW_X, CW_Y, CW_W, CW_H, t);
     display(a, s, CX0, CY + 28, CXW, 36);
     cells_draw(s, c, n, a->chSel);
@@ -257,7 +257,7 @@ void chan_input(App *a, In *in)
     case K_SOUND:
         a->sndTarget = a->sel;
         act_set_screen(a, SC_BROWSER);
-        app_status(a, "Pick the new sound for this channel");
+        app_status(a, "Escolha o novo som do canal");
         break;
     case K_TRACK:
         hist_push(a);
@@ -265,7 +265,7 @@ void chan_input(App *a, In *in)
         break;
     case K_SLICE: {
         if (!audio_frames(a->sel)) {
-            app_status(a, "Load a sample first");
+            app_status(a, "Carregue um sample antes");
             break;
         }
         hist_push(a);
@@ -273,7 +273,7 @@ void chan_input(App *a, In *in)
         if (m >= N_SLICE_MODES) {
             audio_slicer_off(a->sel);
             s_sliceMode[a->sel] = 0;
-            app_status(a, "Slyce-X off - plays the whole sample");
+            app_status(a, "Slyce-X desl - toca tudo");
             break;
         }
         s_sliceMode[a->sel] = (int8_t)m;
@@ -282,20 +282,20 @@ void chan_input(App *a, In *in)
         if (m == 0 && got < 2) {
             s_sliceMode[a->sel] = 2;
             got = audio_slicer_make(a->sel, k_sliceModes[2]);
-            snprintf(b, sizeof(b), "No clear hits - cut into %d even slices (%s up)", got, key_name(DSFL_ROOT_KEY, kn));
+            snprintf(b, sizeof(b), "Sem batidas claras - %d cortes iguais (%s)", got, key_name(DSFL_ROOT_KEY, kn));
         } else if (got > 0)
-            snprintf(b, sizeof(b), "%d slices on %s - %s, play them in the piano roll", got, key_name(DSFL_ROOT_KEY, kn),
+            snprintf(b, sizeof(b), "%d cortes em %s - %s no piano roll", got, key_name(DSFL_ROOT_KEY, kn),
                 key_name(DSFL_ROOT_KEY + got - 1, kn2));
-        else snprintf(b, sizeof(b), "Couldn't slice this sample");
+        else snprintf(b, sizeof(b), "Nao deu para cortar");
         app_status(a, b);
         break;
     }
     case K_REV:
         hist_push(a);
         if (audio_reverse(a->sel)) {
-            app_status(a, (ch->flags & CH_FLAG_REV) ? "Reversed" : "Reverse off");
+            app_status(a, (ch->flags & CH_FLAG_REV) ? "Invertido" : "Inversao desligada");
             if (!a->tr.playing) audio_trigger(a->sel, 0);
-        } else app_status(a, "Reverse works on WAVs you loaded");
+        } else app_status(a, "So inverte WAVs carregados");
         break;
     case B_SYRUM:
         if (ch->type == CH_QUAD) {

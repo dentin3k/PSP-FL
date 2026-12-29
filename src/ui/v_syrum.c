@@ -317,7 +317,7 @@ static const char *preset_cat(const char *name)
     static SyrPatch tmp;
     if (strncmp(last, name, sizeof(last))) {
         snprintf(last, sizeof(last), "%s", name);
-        snprintf(cat, sizeof(cat), "Your sound");
+        snprintf(cat, sizeof(cat), "Seu som");
         for (int i = 0; i < syrum_preset_count(); i++) {
             syrum_preset_get(i, &tmp);
             if (!strncmp(tmp.name, name, sizeof(tmp.name))) {
@@ -382,7 +382,7 @@ void syr_draw(App *a, Surf *s)
 {
     if (!syrum_host_ready()) {
         ui_dialog(s, 120, 90, 240, 80, "Syrum");
-        ui_text_c(s, F_SMALL, 120, 240, 124, "Syrum isn't running", C_TEXT);
+        ui_text_c(s, F_SMALL, 120, 240, 124, "Syrum desligado", C_TEXT);
         return;
     }
     syrum_host_edit(1);
@@ -460,7 +460,7 @@ void syr_draw(App *a, Surf *s)
         ui_text_box(s, F_SMALL, bx + 6, CT + 37, 80, 12, "MODE", HEXC(0x7A848C), AL_L);
         ui_text_box(s, F_SMALL, bx + 6, CT + 37, bw - 12, 12, sp->p[P_LEGATO] ? "legato" : sp->p[P_POLY] <= 1 ? "mono" : "poly",
             HEXC(0x5DB3F2), AL_R);
-        pk_panel(s, WX + 4, CT + 74, WW - 8, WH - HDR - 79, "KEYS  -  X plays C4", PK_DARK);
+        pk_panel(s, WX + 4, CT + 74, WW - 8, WH - HDR - 79, "TECLAS  -  X toca C4", PK_DARK);
         keyboard(s, WX + 10, CT + 92, WW - 20, WH - HDR - 101);
         break;
     }

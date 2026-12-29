@@ -17,11 +17,11 @@ static void targets(App *a)
 #define T(tg, ix, ...) do { s_t[s_nt].target = tg, s_t[s_nt].idx = ix; snprintf(s_t[s_nt].label, sizeof(s_t[0].label), __VA_ARGS__); s_nt++; } while (0)
     T(AT_CH_VOL, a->sel, "%s - volume", c->name);
     T(AT_CH_PAN, a->sel, "%s - pan", c->name);
-    if (c->type == CH_SYNTH || c->type == CH_ROMPLER || c->type == CH_DRAW) T(AT_CH_CUT, a->sel, "%s - filter cutoff", c->name);
+    if (c->type == CH_SYNTH || c->type == CH_ROMPLER || c->type == CH_DRAW) T(AT_CH_CUT, a->sel, "%s - filtro", c->name);
     T(AT_MIX_VOL, mt, "Mixer %s - volume", mn);
     T(AT_MIX_PAN, mt, "Mixer %s - pan", mn);
-    T(AT_MIX_DLY, mt, "Mixer %s - delay send", mn);
-    T(AT_MIX_REV, mt, "Mixer %s - reverb send", mn);
+    T(AT_MIX_DLY, mt, "Mixer %s - envio delay", mn);
+    T(AT_MIX_REV, mt, "Mixer %s - envio reverb", mn);
 #undef T
 }
 
@@ -40,7 +40,7 @@ void autotgt_open(App *a)
 void autotgt_draw(App *a, Surf *s)
 {
     char t[48];
-    snprintf(t, sizeof(t), "Automate - %s", a->proj.ch[a->sel].name);
+    snprintf(t, sizeof(t), "Automatizar - %s", a->proj.ch[a->sel].name);
     int h = TITLE_H + 10 + s_nt * AT_RH + 18;
     ui_dialog(s, AT_X, AT_Y, AT_W, h, t);
     int y = AT_Y + TITLE_H + 5;
@@ -48,7 +48,7 @@ void autotgt_draw(App *a, Surf *s)
         if (i == s_ts) gfx_fill(s, AT_X + 3, y, AT_W - 6, AT_RH - 1, HEXC(0x4A555C));
         ui_text_box(s, F_SMALL, AT_X + 10, y, AT_W - 20, AT_RH - 1, ui_fit(F_SMALL, s_t[i].label, AT_W - 20), i == s_ts ? HEXC(0xFFC27A) : C_TEXT, AL_L);
     }
-    ui_text_box(s, F_SMALL, AT_X + 10, y + 2, AT_W - 20, 13, "Pick a channel in the rack to automate it", HEXC(0x9AA6AD), AL_L);
+    ui_text_box(s, F_SMALL, AT_X + 10, y + 2, AT_W - 20, 13, "Escolha um canal para automatizar", HEXC(0x9AA6AD), AL_L);
 }
 
 static int s_edit = -1, s_pt;
@@ -74,7 +74,7 @@ void autotgt_input(App *a, In *in)
         bars++;
     a->overlay = OV_NONE;
     if (!bars) {
-        app_status(a, "That spot is taken - move to an empty bar first");
+        app_status(a, "Ocupado - va a um compasso vazio");
         return;
     }
     hist_push(a);
@@ -82,7 +82,7 @@ void autotgt_input(App *a, In *in)
     int k = engine_auto_add(p, a->plTrack, a->plBar, s_t[s_ts].target, s_t[s_ts].idx, bars);
     app_unlock();
     if (k < 0) {
-        app_status(a, "All 16 automation clips are in use");
+        app_status(a, "As 16 automacoes estao em uso");
         return;
     }
     auto_edit(a, k);
@@ -123,10 +123,10 @@ void auto_draw(App *a, Surf *s)
     AutoClip *c = &p->autos[s_edit];
     char t[64], nm[48];
     engine_auto_name(p, c, nm, sizeof(nm));
-    snprintf(t, sizeof(t), "Automation - %s", nm);
+    snprintf(t, sizeof(t), "Automacao - %s", nm);
     ui_dialog(s, AE_X, AE_Y, AE_W, AE_H, t);
     char info[64];
-    snprintf(info, sizeof(info), "bars %d-%d on track %d", c->bar + 1, c->bar + c->len, c->track + 1);
+    snprintf(info, sizeof(info), "compassos %d-%d, faixa %d", c->bar + 1, c->bar + c->len, c->track + 1);
     ui_text_box(s, F_SMALL, AE_X + 10, AE_Y + TITLE_H + 5, 200, 14, info, HEXC(0xAEB9C0), AL_L);
 
     gfx_fill(s, CV_X, CV_Y, CV_W, CV_H, C_LCD);
@@ -158,9 +158,9 @@ void auto_draw(App *a, Surf *s)
     int ry = CV_Y + CV_H + 6;
     char v[16], b[64];
     value_text(p, c, c->pt[s_pt].y, v, sizeof(v));
-    snprintf(b, sizeof(b), "point %d/%d   value %s", s_pt + 1, c->n, v);
+    snprintf(b, sizeof(b), "ponto %d/%d   valor %s", s_pt + 1, c->n, v);
     ui_lcd(s, AE_X + 10, ry, 220, 16, b, C_LCD_TXT);
-    ui_text_box(s, F_SMALL, AE_X + 240, ry, AE_W - 250, 16, "Plays while the song (SONG) plays", HEXC(0x9AA6AD), AL_R);
+    ui_text_box(s, F_SMALL, AE_X + 240, ry, AE_W - 250, 16, "Toca no modo SONG", HEXC(0x9AA6AD), AL_R);
 }
 
 static void clampi_pt(AutoClip *c, int i)

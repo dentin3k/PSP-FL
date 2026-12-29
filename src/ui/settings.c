@@ -14,21 +14,21 @@ static const int k_cpu[] = { 222, 266, 333 };
 static const int k_dead[] = { 20, 30, 40, 55, 70 };
 
 enum { S_BUF, S_RATE, S_VOICES, S_CPU, S_FPS, S_SAVER, S_KNOB, S_DEAD, S_COPY, S_AUTO, S_PERF, S_TOUCH, S_N };
-static const char *k_label[S_N] = { "Audio buffer", "Sample rate", "Max voices", "CPU speed", "Screen while playing",
-    "Power saving when idle", "Turn knobs with", "Stick dead zone", "Copy a note with", "Autosave every 2 min", "Performance meter", "Touch" };
+static const char *k_label[S_N] = { "Buffer de audio", "Taxa de amostra", "Vozes maximas", "Velocidade CPU", "Tela ao tocar",
+    "Economia parado", "Girar com", "Zona morta", "Copiar nota com", "Salvar a cada 2 min", "Medidor", "Toque" };
 static const char *k_help[S_N] = {
-    "Bigger = fewer crackles, smaller = faster response",
-    "22 kHz halves the audio work (a bit less top end)",
-    "Fewer voices = lighter on busy songs",
-    "Lower speeds save battery",
-    "30 fps leaves more time for the audio",
-    "Redraws less often when you're not doing anything",
-    "Stick: push further = faster.  D-pad: L/R + up/down",
-    "Raise it if the stick drifts on its own",
-    "Piano roll: \x0E on a note copies it for the next one",
-    "Writes projects/_autosave while you work",
-    "Shows fps, draw time and audio load at the bottom",
-    "Back pad = L / R. Turn it off if you hold the Vita there",
+    "Maior = menos estalos, menor = rapido",
+    "22 kHz alivia o audio",
+    "Menos vozes = mais leve",
+    "Menor poupa bateria",
+    "30 fps sobra mais para o audio",
+    "Redesenha menos quando parado",
+    "Analogico: mais longe = rapido",
+    "Aumente se o analogico andar so",
+    "Piano roll: \x0E na nota copia",
+    "Salva em projects/_autosave",
+    "Mostra fps e carga do audio",
+    "Traseira = L / R no Vita",
 };
 static const int k_count[S_N] = { 5, 2, 4, 3, 2, 2, 2, 5, 2, 2, 2, 4 };
 
@@ -52,12 +52,12 @@ static void value_text(int i, char *b, int n)
     case S_RATE: snprintf(b, n, "%s", v ? "22 kHz (light)" : "44.1 kHz"); break;
     case S_VOICES: snprintf(b, n, "%d", k_voices[v]); break;
     case S_CPU: snprintf(b, n, "%d MHz", k_cpu[v]); break;
-    case S_DEAD: snprintf(b, n, "%s", (const char *[]){ "small", "less", "normal", "more", "most" }[v]); break;
-    case S_KNOB: snprintf(b, n, "%s", v ? "d-pad" : "stick"); break;
+    case S_DEAD: snprintf(b, n, "%s", (const char *[]){ "minima", "menor", "normal", "maior", "maxima" }[v]); break;
+    case S_KNOB: snprintf(b, n, "%s", v ? "direcional" : "analogico"); break;
     case S_FPS: snprintf(b, n, "%s", v ? "30 fps" : "60 fps"); break;
-    case S_COPY: snprintf(b, n, "%s", v ? "hold" : "tap"); break;
-    case S_TOUCH: snprintf(b, n, "%s", (const char *[]){ "front + back", "front only", "back only", "off" }[v]); break;
-    default: snprintf(b, n, "%s", v ? "on" : "off"); break;
+    case S_COPY: snprintf(b, n, "%s", v ? "segurar" : "toque"); break;
+    case S_TOUCH: snprintf(b, n, "%s", (const char *[]){ "frente + tras", "so frente", "so tras", "nao" }[v]); break;
+    default: snprintf(b, n, "%s", v ? "sim" : "nao"); break;
     }
 }
 
@@ -142,7 +142,7 @@ void settings_open(App *a)
 
 void settings_draw(App *a, Surf *s)
 {
-    ui_dialog(s, SD_X, SD_Y, SD_W, SD_H, "Settings - Audio & performance");
+    ui_dialog(s, SD_X, SD_Y, SD_W, SD_H, "Ajustes - Audio e desempenho");
     int y = SD_Y + TITLE_H + 5;
     for (int i = 0; i < rows(); i++, y += SD_RH) {
         int cur = i == a->ovSel;
@@ -161,9 +161,9 @@ void settings_draw(App *a, Surf *s)
     const UiPerf *p = ui_perf();
     char b[96];
     if (p->valid)
-        snprintf(b, sizeof(b), "Now:  audio %d%%,  %d.%d fps,  draw %u.%u ms,  %d voices", p->audioPct, p->fps10 / 10,
+        snprintf(b, sizeof(b), "Agora: audio %d%%,  %d.%d fps,  %u.%u ms,  %d vozes", p->audioPct, p->fps10 / 10,
             p->fps10 % 10, (unsigned)(p->drawUs / 1000), (unsigned)(p->drawUs / 100 % 10), audio_voices());
-    else snprintf(b, sizeof(b), "Measuring...");
+    else snprintf(b, sizeof(b), "Medindo...");
     ui_lcd(s, SD_X + 8, y, SD_W - 16, 16, "", C_LCD_TXT);
     ui_text_box(s, F_SMALL, SD_X + 14, y, SD_W - 28, 15, b, C_LCD_TXT, AL_L);
 }
@@ -185,7 +185,7 @@ void settings_input(App *a, In *in)
     if (v < 0 || v >= n) return;
     *f = v;
     if (i == S_RATE || i == S_BUF) {
-        app_status(a, "Restarting audio...");
+        app_status(a, "Reiniciando audio...");
         ui_frame_present(a);
     }
     int wasPlaying = a->tr.playing;

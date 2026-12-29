@@ -16,8 +16,8 @@
 
 enum { N_ROOT, N_DIR, N_WAV, N_KIT, N_BANK, N_INST, N_ROM, N_SYNTH, N_SYRUM, N_DRAW, N_SONG, N_QUAD };
 enum { R_RECENT, R_SAMPLES, R_KITS, R_DRUMS, R_INSTR, R_SYNTH, R_SYRUM, R_WT, R_QUAD, R_DRAW, R_SONGS, R_N };
-static const char *k_root[R_N] = { "Recently added", "Samples", "Drum kits", "Built-in drums", "Instruments", "Citrus presets",
-    "Syrum presets", "Wavetables (Serum)", "Quadrosphere", "Wave Draw", "Songs" };
+static const char *k_root[R_N] = { "Recentes", "Samples", "Kits de bateria", "Bateria interna", "Instrumentos", "Citrus presets",
+    "Syrum presets", "Wavetables (Serum)", "Quadrosphere", "Wave Draw", "Musicas" };
 static const int k_rootIcon[R_N] = { IC_STAR, IC_FOLDER, IC_FOLDER, IC_KIT, IC_PIANO, IC_SYNTH, IC_SYNTH, IC_FOLDER, IC_SYNTH, IC_SYNTH, IC_FOLDER };
 static const char *k_kitName[KIT_COUNT] = { "808", "Kick", "Clap", "Hi-hat", "Snare", "Perc" };
 
@@ -350,7 +350,7 @@ void br_draw(App *a, Surf *s)
     if (a->brSel >= s_count) a->brSel = s_count - 1;
     if (a->brSel < 0) a->brSel = 0;
     a->brScroll = ui_keep_visible(a->brSel, a->brScroll, TR_ROWS, s_count);
-    ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, "Browser - All", "PSP/GAME/PSPFL");
+    ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, "Sons - Todos", "PSP/GAME/PSPFL");
     gfx_fill(s, TR_X, IN_Y, TR_W + 2, IN_B - IN_Y + 1, C_WINBG2);
     for (int r = 0; r < TR_ROWS; r++) {
         int i = a->brScroll + r;
@@ -396,8 +396,8 @@ void br_draw(App *a, Surf *s)
             snprintf(b, sizeof(b), "%u.%02u s   %u Hz", (unsigned)(ms / 1000), (unsigned)(ms % 1000 / 10), (unsigned)audio_preview_rate());
         } else if (n->kind == N_SYRUM) snprintf(b, sizeof(b), "Syrum %s", n->path);
         else if (n->kind == N_QUAD) snprintf(b, sizeof(b), "Quadrosphere  %s", n->path);
-        else if (n->kind == N_DIR) snprintf(b, sizeof(b), "Folder");
-        else if (n->kind == N_SONG) snprintf(b, sizeof(b), "DS-FL / PSP-FL song");
+        else if (n->kind == N_DIR) snprintf(b, sizeof(b), "Pasta");
+        else if (n->kind == N_SONG) snprintf(b, sizeof(b), "Musica DS-FL / PSP-FL");
         else b[0] = 0;
         ui_text_box(s, F_SMALL, PV_X + 6, y, PV_W - 12, 14, b, HEXC(0xAEB9C0), AL_L);
     }
@@ -407,30 +407,30 @@ void br_draw(App *a, Surf *s)
     int tg = target(a);
     const char *xs = "";
     char xb[48];
-    if (n && (n->kind == N_ROOT || n->kind == N_DIR || n->kind == N_BANK)) xs = n->open ? "\x0E close folder" : "\x0E open folder";
-    else if (n && n->kind == N_SONG) xs = "\x0E open this song";
+    if (n && (n->kind == N_ROOT || n->kind == N_DIR || n->kind == N_BANK)) xs = n->open ? "\x0E fechar pasta" : "\x0E abrir pasta";
+    else if (n && n->kind == N_SONG) xs = "\x0E abrir musica";
     else if (tg >= 0) {
-        snprintf(xb, sizeof(xb), "\x0E replace %s's sound", a->proj.ch[tg].name);
+        snprintf(xb, sizeof(xb), "\x0E trocar som de %s", a->proj.ch[tg].name);
         xs = xb;
-    } else if (n && n->kind == N_WAV && n->root == R_WT) xs = "\x0E load into Syrum osc A";
-    else xs = "\x0E load in a new channel";
+    } else if (n && n->kind == N_WAV && n->root == R_WT) xs = "\x0E no Syrum osc A";
+    else xs = "\x0E em canal novo";
     ui_text_box(s, F_SMALL, PV_X + 6, y, PV_W - 12, 16, xs, C_TEXT, AL_L);
     y += 17;
     const char *ts = "";
-    if (n && ((n->kind == N_DIR && n->root != R_WT) || (n->kind == N_ROOT && n->root == R_DRUMS))) ts = "\x10 load folder as a kit";
-    else if (n && n->kind == N_WAV && n->root == R_WT) ts = "\x10 load into Syrum osc B";
-    else if (n && n->kind == N_WAV) ts = "\x10 drop it in the playlist";
+    if (n && ((n->kind == N_DIR && n->root != R_WT) || (n->kind == N_ROOT && n->root == R_DRUMS))) ts = "\x10 pasta como kit";
+    else if (n && n->kind == N_WAV && n->root == R_WT) ts = "\x10 no Syrum osc B";
+    else if (n && n->kind == N_WAV) ts = "\x10 por na playlist";
 
     ui_text_box(s, F_SMALL, PV_X + 6, y, PV_W - 12, 16, ts, C_TEXT, AL_L);
     y += 17;
-    if (n && n->kind == N_WAV) ui_text_box(s, F_SMALL, PV_X + 6, y, PV_W - 12, 16, "plays when you stop on it", HEXC(0xAEB9C0), AL_L);
+    if (n && n->kind == N_WAV) ui_text_box(s, F_SMALL, PV_X + 6, y, PV_W - 12, 16, "toca ao parar nele", HEXC(0xAEB9C0), AL_L);
 
     int ty = IN_B - 58;
     gfx_round(s, PV_X + 5, ty, PV_W - 10, 54, HEXC(0x2B3337));
     ui_icon(s, PV_X + 10, ty + 5, IC_WAVE, C_FOLDER);
-    ui_text_box(s, F_SMALL, PV_X + 26, ty + 3, PV_W - 34, 14, "Add your sounds", C_ACCENT, AL_L);
-    ui_text_box(s, F_SMALL, PV_X + 10, ty + 19, PV_W - 20, 13, "Menu \x1C > USB: add sounds,", C_TEXT, AL_L);
-    ui_text_box(s, F_SMALL, PV_X + 10, ty + 33, PV_W - 20, 13, "then drop WAVs in from a PC", C_TEXT, AL_L);
+    ui_text_box(s, F_SMALL, PV_X + 26, ty + 3, PV_W - 34, 14, "Ponha seus sons", C_ACCENT, AL_L);
+    ui_text_box(s, F_SMALL, PV_X + 10, ty + 19, PV_W - 20, 13, "Menu \x1C > USB: por sons,", C_TEXT, AL_L);
+    ui_text_box(s, F_SMALL, PV_X + 10, ty + 33, PV_W - 20, 13, "e copie WAVs do PC", C_TEXT, AL_L);
 }
 
 static void load(App *a, Node *n, int addNew)
@@ -500,7 +500,7 @@ static void load(App *a, Node *n, int addNew)
     case N_SONG: song_guard(a, P_OPENFILE, n->path); return;
     case N_QUAD:
         if (ch < 0) {
-            app_status(a, "Rendering Quadrosphere...");
+            app_status(a, "Gerando Quadrosphere...");
             ui_frame_present(a);
             ch = act_add_channel(a, CH_QUAD, n->idx);
         } else {
@@ -515,7 +515,7 @@ static void load(App *a, Node *n, int addNew)
             quad_apply_preset(c, n->idx);
             c->vol = (uint8_t)vol, c->pan = pan, c->mixTrack = (uint8_t)mt;
             app_unlock();
-            app_status(a, "Rendering Quadrosphere...");
+            app_status(a, "Gerando Quadrosphere...");
             ui_frame_present(a);
             audio_setup_channel(ch, err, sizeof(err));
         }
@@ -532,7 +532,7 @@ static void load(App *a, Node *n, int addNew)
         act_select_channel(a, ch);
         act_set_screen(a, SC_RACK);
         char b[48];
-        snprintf(b, sizeof(b), "%s: new sound", a->proj.ch[ch].name);
+        snprintf(b, sizeof(b), "%s: som novo", a->proj.ch[ch].name);
         app_status(a, b);
         return;
     }

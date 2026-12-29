@@ -91,12 +91,12 @@ static int build(App *a, Cell *c)
         k = knob(c, &n, Q_MOTION, "MOTION", q[QG_MOTION], 0, 100, 0, LX + 6, R2, hw);
         snprintf(k->val, sizeof(k->val), "%d%%", q[QG_MOTION]);
         k = knob(c, &n, Q_LOFI, "LOFI", q[QG_LOFI], 0, 100, 0, LX + 6 + hw, R2, hw);
-        snprintf(k->val, sizeof(k->val), q[QG_LOFI] ? "%d%%" : "off", q[QG_LOFI]);
+        snprintf(k->val, sizeof(k->val), q[QG_LOFI] ? "%d%%" : "nao", q[QG_LOFI]);
         k = knob(c, &n, Q_BRIGHT, "BRIGHT", q[QG_BRIGHT], 0, 100, 0, SX + 8, R3, SW / 2 - 16);
         snprintf(k->val, sizeof(k->val), "%d%%", q[QG_BRIGHT]);
         k->h = 30;
         k = knob(c, &n, Q_NOISE, "NOISE", q[QG_NOISE], 0, 100, 0, SX + SW / 2 + 8, R3, SW / 2 - 16);
-        snprintf(k->val, sizeof(k->val), q[QG_NOISE] ? "%d%%" : "off", q[QG_NOISE]);
+        snprintf(k->val, sizeof(k->val), q[QG_NOISE] ? "%d%%" : "nao", q[QG_NOISE]);
         k->h = 30;
         k = knob(c, &n, Q_VOL, "LEVEL", ch->vol, 0, 127, 0, LX + 6, R3, CW - 12);
         snprintf(k->val, sizeof(k->val), "%d", ch->vol);
@@ -114,14 +114,14 @@ static int build(App *a, Cell *c)
     k = box(c, &n, Q_SEMI, "SEMI", q[quad_layer_off(L, QL_SEMI)] - 12, -12, 12, LX + 8 + hw, R2 + 15, hw - 2);
     snprintf(k->val, sizeof(k->val), "%+d", k->v);
     k = knob(c, &n, Q_LVL, "LEVEL", q[quad_layer_off(L, QL_LVL)], 0, 100, 0, RX + 6, R2, hw);
-    snprintf(k->val, sizeof(k->val), k->v ? "%d%%" : "off", k->v);
+    snprintf(k->val, sizeof(k->val), k->v ? "%d%%" : "nao", k->v);
     k = knob(c, &n, Q_DET, "DETUNE", q[quad_layer_off(L, QL_DET)], 0, 100, 0, RX + 6 + hw, R2, hw);
     snprintf(k->val, sizeof(k->val), "%d%%", k->v);
     k = knob(c, &n, Q_POS, "FRAME", q[quad_layer_off(L, QL_POS)], 0, 7, 0, LX + 6, R3, CW - 12);
     snprintf(k->val, sizeof(k->val), "%d/8", k->v + 1);
     k->h = 30;
     k = knob(c, &n, Q_DEC, "DECAY", q[quad_layer_off(L, QL_DEC)], 0, 100, 0, RX + 6, R3, CW - 12);
-    snprintf(k->val, sizeof(k->val), q[QG_MODE] == QM_PAD ? "hold" : "%d%%", k->v);
+    snprintf(k->val, sizeof(k->val), q[QG_MODE] == QM_PAD ? "segurar" : "%d%%", k->v);
     k->h = 30;
     return n;
 }
@@ -369,7 +369,7 @@ void quad_draw(App *a, Surf *s)
                 ui_text_box(s, F_SMALL, SX + 12, ly + 3, 10, 12, ln, lv ? BL_GOLD : BL_DIM, AL_C);
                 ui_text_box(s, F_SMALL, SX + 28, ly + 3, 96, 12, quad_src_name(q[quad_layer_off(L, QL_SRC)]), lv ? BL_TXT : BL_DIM, AL_L);
                 layer_bar(s, SX + 128, ly + 7, SW - 172, lv);
-                snprintf(t, sizeof(t), lv ? "%d%%" : "off", lv);
+                snprintf(t, sizeof(t), lv ? "%d%%" : "nao", lv);
                 ui_text_box(s, F_SMALL, SX + SW - 42, ly + 3, 32, 12, t, lv ? BL_HI : BL_DIM, AL_R);
             }
         }
@@ -397,7 +397,7 @@ void quad_draw(App *a, Surf *s)
         label(s, RX + 6, R1 + 17, CW - 12, "PREVIEW", s_sel < n && c[s_sel].id == Q_PLAY);
         tone_panel(s, "MASTER TONE");
         int hw = (CW - 12) / 2;
-        label(s, RX + 6, R3 - 2, hw - 2, "MUTE", s_sel < n && c[s_sel].id == Q_MUTE);
+        label(s, RX + 6, R3 - 2, hw - 2, "MUDO", s_sel < n && c[s_sel].id == Q_MUTE);
         label(s, RX + 8 + hw, R3 - 2, hw - 2, "SOLO", s_sel < n && c[s_sel].id == Q_SOLO);
     } else {
         int L = s_page - 1;
@@ -407,7 +407,7 @@ void quad_draw(App *a, Surf *s)
         snprintf(t, sizeof(t), "LAYER %c", 'A' + L);
         ui_text_box(s, F_SMALL, SX + 6, CY + 2, 70, 12, t, BL_GOLD, AL_L);
         ui_text_box(s, F_SMALL, SX + 76, CY + 2, SW - 152, 12, quad_src_name(q[quad_layer_off(L, QL_SRC)]), BL_TXT, AL_C);
-        snprintf(t, sizeof(t), "frame %d/8", q[quad_layer_off(L, QL_POS)] + 1);
+        snprintf(t, sizeof(t), "quadro %d/8", q[quad_layer_off(L, QL_POS)] + 1);
         ui_text_box(s, F_SMALL, SX + SW - 76, CY + 2, 70, 12, t, BL_DIM, AL_R);
         static int16_t wv[300], ys[300];
         int m = SW - 8, mid = CY + 16 + (SH - 17) / 2, amp = (SH - 17) / 2 - 6;
@@ -443,10 +443,10 @@ void quad_draw(App *a, Surf *s)
 
 static void rerender(App *a)
 {
-    app_status(a, "Rendering Quadrosphere...");
+    app_status(a, "Gerando Quadrosphere...");
     ui_frame_present(a);
-    if (audio_draw_update(a->sel)) app_status(a, "Quadrosphere updated");
-    else app_status(a, "Not enough memory to render");
+    if (audio_draw_update(a->sel)) app_status(a, "Quadrosphere pronto");
+    else app_status(a, "Sem memoria para gerar");
     s_pending = 0;
 }
 
